@@ -4,7 +4,8 @@
 - [x] Definir escopo dos orçamentos: atendimentos da clínica, não planos da Plena
 - [x] Autorizar integração própria por clínica, sem número compartilhado
 - [x] Confirmar existência da aplicação empresarial da Plena na Meta (informado pelo usuário)
-- [ ] Identificar aplicação existente pelo App ID e verificar configuração de WhatsApp/Embedded Signup e aprovações (aguarda App ID)
+- [x] Receber App ID da aplicação existente da Plena: 1466748204982046 (informado pelo usuário; configuração e aprovações ainda não verificadas)
+- [ ] Verificar configuração de WhatsApp/Embedded Signup e aprovações da aplicação existente (aguarda identificação da configuração de cadastro incorporado)
 - [ ] Disponibilizar conexão independente de WhatsApp Business por clínica (aguarda configuração e aprovações da aplicação existente; WhatsApp ausente do catálogo App User Connectors)
 - [x] Configurações > WhatsApp: atendimentos com preços e duração próprios, mensagens, horários e destino de transferência; dados salvos por clínica
 - [x] Verificar preço e horário após recarregar a página; segunda clínica não recebe as configurações da primeira; 5 testes de regras e navegador desktop/celular
