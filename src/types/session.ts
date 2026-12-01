@@ -23,4 +23,16 @@ export interface SessionService {
   create(draft: SessionDraft): Promise<Session>;
   createMany(drafts: SessionDraft[]): Promise<Session[]>;
   setStatus(id: string, status: SessionStatus): Promise<void>;
+  listBlocks(): Promise<ScheduleBlock[]>;
+  addBlock(draft: ScheduleBlockDraft): Promise<ScheduleBlock>;
+  removeBlock(id: string): Promise<void>;
 }
+/** Período em que o profissional não atende (datas inclusivas). */
+export interface ScheduleBlock {
+  id: string;
+  therapistId: string;
+  startDate: string;
+  endDate: string;
+  reason: string;
+}
+export type ScheduleBlockDraft = Omit<ScheduleBlock, "id">;

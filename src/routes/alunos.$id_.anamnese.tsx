@@ -15,6 +15,7 @@ import { useRecords } from "@/hooks/use-records";
 import { specialties, type AnamnesisDraft, type Specialty } from "@/types/record";
 import { formatDate } from "@/services/student-service";
 import { BackToProfile, Field, TextField } from "@/components/neuro/record-ui";
+import { AttachmentsSection } from "@/components/neuro/attachments-section";
 import { DemoFooter } from "@/components/neuro/student-ui";
 
 export const Route = createFileRoute("/alunos/$id_/anamnese")({
@@ -176,6 +177,7 @@ function AnamnesisForm() {
           <Button type="submit">Salvar anamnese</Button>
         </div>
       </form>
+      <AttachmentsSection studentId={id} origin="anamnese" />
       <DemoFooter />
     </main>
   );

@@ -90,3 +90,13 @@ Demais módulos aguardam validação desta entrega. Sem banco permanente, dados 
 - [x] Cobrança integrada (teste) com renovação automática
 - [ ] Lembretes de vencimento por e-mail (aguarda domínio de e-mail)
 - [ ] Cadastrar clínica nova com convite real (aguarda nome/e-mail)
+
+# Rotina clínica — pedidos de dezembro (demonstração em memória)
+- [x] Foto do aluno no perfil e na lista (carômetro)
+- [x] Anexos PDF no prontuário e na anamnese
+- [x] Exportar histórico (PDF) e enviar aos pais (e-mail/WhatsApp) ou à escola (sem observações clínicas)
+- [x] Saldo de pacote de horas descontando presenças confirmadas
+- [x] Saúde e emergência em destaque na ficha
+- [x] Observações do registro de sessão e resumo do plano agora opcionais
+- [x] Travas de agenda por profissional e período
+- [ ] Guardar fotos e anexos de forma permanente (depende de os alunos saírem da demonstração para o banco)

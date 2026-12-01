@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { FileText, Plus } from "lucide-react";
+import { FileText, Mail, MessageCircle, Plus, Printer, School } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -26,6 +26,9 @@ import {
 } from "@/types/record";
 import { BackToProfile, EvolutionBadge, Field, TextField } from "@/components/neuro/record-ui";
 import { DemoFooter } from "@/components/neuro/student-ui";
+import { AttachmentsSection } from "@/components/neuro/attachments-section";
+import { historyMessage, mailtoLink } from "@/services/history-export";
+import { whatsappLink } from "@/services/reminder-service";
 
 export const Route = createFileRoute("/alunos/$id_/prontuario")({
   head: () => ({
@@ -87,6 +90,8 @@ function RecordPage() {
     ...anamneses.filter((a) => a.studentId === id).map((a) => a.updatedAt),
   ]);
 
+  const familyWhatsapp = whatsappLink(student.phone, historyMessage(student, list, "familia"));
+
   return (
     <main className="page">
       <BackToProfile id={id} />
@@ -105,7 +110,52 @@ function RecordPage() {
             </p>
           ) : null}
         </div>
-        <div className="heading-actions">
+        <div className="heading-actions no-print">
+          <Button
+            variant="outline"
+            onClick={() => {
+              log("exportou", "prontuario", id, "histórico impresso/PDF");
+              window.print();
+            }}
+          >
+            <Printer /> Exportar histórico (PDF)
+          </Button>
+          <Button variant="outline" asChild>
+            <a
+              href={mailtoLink(
+                student.email,
+                `Histórico de atendimentos — ${student.name}`,
+                historyMessage(student, list, "familia"),
+              )}
+              onClick={() => log("exportou", "prontuario", id, "histórico enviado à família por e-mail")}
+            >
+              <Mail /> Enviar aos pais
+            </a>
+          </Button>
+          {familyWhatsapp ? (
+            <Button variant="outline" asChild>
+              <a
+                href={familyWhatsapp}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => log("exportou", "prontuario", id, "histórico enviado à família por WhatsApp")}
+              >
+                <MessageCircle /> WhatsApp dos pais
+              </a>
+            </Button>
+          ) : null}
+          <Button variant="outline" asChild>
+            <a
+              href={mailtoLink(
+                "",
+                `Histórico de acompanhamento — ${student.name}`,
+                historyMessage(student, list, "escola"),
+              )}
+              onClick={() => log("exportou", "prontuario", id, "histórico enviado à escola por e-mail")}
+            >
+              <School /> Enviar à escola
+            </a>
+          </Button>
           <Button onClick={() => setOpen((v) => !v)}>
             <Plus /> Registrar sessão
           </Button>
@@ -140,7 +190,7 @@ function RecordPage() {
 
       {open ? (
         <form
-          className="form-section agenda-form"
+          className="form-section agenda-form no-print"
           onSubmit={async (e) => {
             e.preventDefault();
             try {
@@ -197,8 +247,7 @@ function RecordPage() {
             />
             <TextField
               id="rg-obs"
-              label="Observações"
-              required
+              label="Observações (opcional)"
               value={draft.observations}
               onChange={set("observations")}
             />
@@ -269,10 +318,12 @@ function RecordPage() {
                     <dd>{r.activities}</dd>
                   </div>
                 ) : null}
-                <div>
-                  <dt>Observações</dt>
-                  <dd>{r.observations}</dd>
-                </div>
+                {r.observations ? (
+                  <div>
+                    <dt>Observações</dt>
+                    <dd>{r.observations}</dd>
+                  </div>
+                ) : null}
                 {r.nextSteps ? (
                   <div>
                     <dt>Próximos passos</dt>
@@ -284,6 +335,7 @@ function RecordPage() {
           ))}
         </ol>
       </section>
+      <AttachmentsSection studentId={id} origin="prontuario" />
       <DemoFooter />
     </main>
   );

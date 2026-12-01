@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
+import type { Attachment } from "@/types/attachment";
 import { DemoRecordService } from "@/services/record-service";
 import { demoAnamneses, demoRecords } from "@/data/demo-records";
 import type {
@@ -16,6 +17,9 @@ interface Ctx {
   error: Error | null;
   saveAnamnesis: (d: AnamnesisDraft) => Promise<Anamnesis>;
   addRecord: (d: RecordDraft) => Promise<RecordEntry>;
+  attachments: Attachment[];
+  addAttachment: (a: Omit<Attachment, "id">) => void;
+  removeAttachment: (id: string) => void;
 }
 const RecordContext = createContext<Ctx | null>(null);
 const anamnesesKey = ["anamneses"] as const;
@@ -35,7 +39,18 @@ export function RecordsProvider({ children }: { children: ReactNode }) {
     mutationFn: (d: RecordDraft) => service.addRecord(d),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: recordsKey }),
   });
+  // Anexos ficam só nesta sessão do navegador, como o restante da demonstração.
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
   const value: Ctx = {
+    attachments,
+    addAttachment: (a) =>
+      setAttachments((list) => [...list, { ...a, id: `anexo-${Date.now()}-${list.length}` }]),
+    removeAttachment: (id) =>
+      setAttachments((list) => {
+        const found = list.find((x) => x.id === id);
+        if (found) URL.revokeObjectURL(found.url);
+        return list.filter((x) => x.id !== id);
+      }),
     anamneses: anamneses.data ?? [],
     records: records.data ?? [],
     isLoading: anamneses.isPending || records.isPending,

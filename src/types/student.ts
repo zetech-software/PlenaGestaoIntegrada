@@ -13,10 +13,22 @@ export interface Student {
   startDate: string;
   notes: string;
   tone: "green" | "warm" | "info";
+  /** Foto para identificação rápida (imagem em data URL, só nesta demonstração). */
+  photo?: string | undefined;
+  emergencyName?: string | undefined;
+  emergencyPhone?: string | undefined;
+  allergies?: string | undefined;
+  foodIntolerances?: string | undefined;
+  seizureHistory?: string | undefined;
+  healthNotes?: string | undefined;
+  /** Horas contratadas no pacote (ex.: 12 ou 24); vazio quando não há pacote. */
+  packageHours?: number | undefined;
 }
+export type StudentPatch = Partial<Omit<Student, "id" | "tone" | "startDate">>;
 export type StudentDraft = Omit<Student, "id" | "tone" | "startDate">;
 export interface StudentService {
   list(): Promise<Student[]>;
   get(id: string): Promise<Student | undefined>;
   create(draft: StudentDraft): Promise<Student>;
+  update(id: string, patch: StudentPatch): Promise<Student>;
 }

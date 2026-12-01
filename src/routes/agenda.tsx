@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays, Lock, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,8 +29,10 @@ import {
   recurrenceDates,
   sessionsOn,
   sessionTherapistIds,
+  validateBlock,
   weekDays,
 } from "@/services/session-service";
+import { formatDate } from "@/services/student-service";
 import { sessionStatuses, type SessionStatus } from "@/types/session";
 import { demoDate } from "@/data/demo-students";
 import { demoTherapistByStudent, demoTherapists } from "@/data/demo-therapists";
@@ -77,7 +79,29 @@ const asDate = (d: string) => new Date(`${d}T12:00:00Z`);
 
 function AgendaPage() {
   const { students } = useStudents();
-  const { sessions, isLoading, addSession, addSessions, setStatus } = useSessions();
+  const { sessions, isLoading, addSession, addSessions, setStatus, blocks, addBlock, removeBlock } =
+    useSessions();
+  const [showBlock, setShowBlock] = useState(false);
+  const [blockError, setBlockError] = useState("");
+  const [blockForm, setBlockForm] = useState({
+    therapistId: "",
+    startDate: demoDate,
+    endDate: demoDate,
+    reason: "",
+  });
+  const therapistName = (id: string) => demoTherapists.find((t) => t.id === id)?.name ?? "Profissional";
+  async function submitBlock(event: React.FormEvent) {
+    event.preventDefault();
+    const problem = validateBlock(blockForm);
+    if (problem) return setBlockError(problem);
+    try {
+      await addBlock(blockForm);
+      setBlockError("");
+      setShowBlock(false);
+    } catch (e) {
+      setBlockError(e instanceof Error ? e.message : "Não foi possível travar o período.");
+    }
+  }
   const [selected, setSelected] = useState(demoDate);
   const [showForm, setShowForm] = useState(false);
   const [therapistFilter, setTherapistFilter] = useState("all");
@@ -173,6 +197,21 @@ function AgendaPage() {
           <p>{longDate.format(asDate(selected))}</p>
         </div>
         <div className="heading-actions">
+          <Button
+            variant="outline"
+            onClick={() => {
+              setBlockForm({
+                therapistId: therapistFilter === "all" ? "" : therapistFilter,
+                startDate: selected,
+                endDate: selected,
+                reason: "",
+              });
+              setBlockError("");
+              setShowBlock(true);
+            }}
+          >
+            <Lock /> Travar período
+          </Button>
           <Button onClick={() => openNewSession()}>
             <Plus /> Novo atendimento
           </Button>
@@ -261,6 +300,111 @@ function AgendaPage() {
           />
         </Suspense>
       </ClientOnly>
+
+      <section className="form-section" aria-label="Travas de agenda">
+        <h2>
+          <Lock size={18} className="inline" /> Travas de agenda
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Períodos em que o profissional não atende. Nenhum atendimento pode ser marcado neles.
+        </p>
+        {blocks.length === 0 ? (
+          <p className="mt-3 text-sm text-muted-foreground">Nenhum período travado.</p>
+        ) : (
+          <ul className="block-list">
+            {blocks.map((b) => (
+              <li key={b.id}>
+                <span className="min-w-0">
+                  <strong className="block truncate">{therapistName(b.therapistId)}</strong>
+                  <small className="block text-muted-foreground">
+                    {b.startDate === b.endDate
+                      ? formatDate(b.startDate)
+                      : `${formatDate(b.startDate)} a ${formatDate(b.endDate)}`}
+                    {b.reason ? ` · ${b.reason}` : ""}
+                  </small>
+                </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Remover trava de ${therapistName(b.therapistId)}`}
+                  onClick={() => void removeBlock(b.id)}
+                >
+                  <Trash2 />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <Dialog open={showBlock} onOpenChange={setShowBlock}>
+        <DialogContent className="agenda-dialog">
+          <DialogHeader>
+            <DialogTitle>Travar período na agenda</DialogTitle>
+            <DialogDescription>Férias, congressos, folgas ou outros períodos sem atendimento.</DialogDescription>
+          </DialogHeader>
+          <form className="agenda-form" onSubmit={(e) => void submitBlock(e)}>
+            <div className="form-grid">
+              <div className="form-field">
+                <label>Profissional</label>
+                <Select
+                  value={blockForm.therapistId}
+                  onValueChange={(v) => setBlockForm({ ...blockForm, therapistId: v })}
+                >
+                  <SelectTrigger className="bg-card" aria-label="Profissional da trava">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {demoTherapists.map((t) => (
+                      <SelectItem key={t.id} value={t.id}>
+                        {t.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="form-field">
+                <label htmlFor="block-reason">Motivo (opcional)</label>
+                <Input
+                  id="block-reason"
+                  maxLength={80}
+                  value={blockForm.reason}
+                  onChange={(e) => setBlockForm({ ...blockForm, reason: e.target.value })}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="block-start">De</label>
+                <Input
+                  id="block-start"
+                  type="date"
+                  value={blockForm.startDate}
+                  onChange={(e) => setBlockForm({ ...blockForm, startDate: e.target.value })}
+                />
+              </div>
+              <div className="form-field">
+                <label htmlFor="block-end">Até</label>
+                <Input
+                  id="block-end"
+                  type="date"
+                  value={blockForm.endDate}
+                  onChange={(e) => setBlockForm({ ...blockForm, endDate: e.target.value })}
+                />
+              </div>
+            </div>
+            {blockError ? (
+              <p className="ai-error" role="alert">
+                {blockError}
+              </p>
+            ) : null}
+            <div className="form-actions">
+              <Button type="button" variant="ghost" onClick={() => setShowBlock(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit">Travar período</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={showForm} onOpenChange={setShowForm}>
         <DialogContent className="agenda-dialog">

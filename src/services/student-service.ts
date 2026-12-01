@@ -1,5 +1,5 @@
 import { demoDate, demoStudents } from "@/data/demo-students";
-import type { Student, StudentDraft, StudentService } from "@/types/student";
+import type { Student, StudentDraft, StudentPatch, StudentService } from "@/types/student";
 // Replace this adapter with a FastAPI REST implementation when the backend is ready.
 // Each instance owns its data; no storage, network writes or module-level mutable state.
 export class DemoStudentService implements StudentService {
@@ -21,6 +21,27 @@ export class DemoStudentService implements StudentService {
     this.students = [student, ...this.students];
     return { ...student };
   }
+  async update(id: string, patch: StudentPatch) {
+    const current = this.students.find((item) => item.id === id);
+    if (!current) throw new Error("Aluno não encontrado.");
+    const updated = { ...current, ...patch };
+    this.students = this.students.map((item) => (item.id === id ? updated : item));
+    return { ...updated };
+  }
+}
+export const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+/** Retorna mensagem de erro ou null. */
+export function validatePhoto(file: { type: string; size: number }) {
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type))
+    return "Envie uma foto em JPG, PNG ou WebP.";
+  if (file.size > MAX_PHOTO_BYTES) return "A foto deve ter no máximo 2 MB.";
+  return null;
+}
+/** Há algo de saúde que a equipe precisa ver em destaque? */
+export function hasHealthAlert(student: Student) {
+  return [student.allergies, student.foodIntolerances, student.seizureHistory].some(
+    (v) => (v ?? "").trim().length > 0,
+  );
 }
 const normalize = (value: string) =>
   value

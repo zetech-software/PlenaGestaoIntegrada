@@ -3,7 +3,14 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 import { DemoSessionService } from "@/services/session-service";
 import { demoSessions } from "@/data/demo-sessions";
 import { useStudents } from "@/hooks/use-students";
-import type { Session, SessionDraft, SessionService, SessionStatus } from "@/types/session";
+import type {
+  ScheduleBlock,
+  ScheduleBlockDraft,
+  Session,
+  SessionDraft,
+  SessionService,
+  SessionStatus,
+} from "@/types/session";
 interface Ctx {
   sessions: Session[];
   isLoading: boolean;
@@ -11,9 +18,13 @@ interface Ctx {
   addSession: (draft: SessionDraft) => Promise<Session>;
   addSessions: (drafts: SessionDraft[]) => Promise<Session[]>;
   setStatus: (id: string, status: SessionStatus) => Promise<void>;
+  blocks: ScheduleBlock[];
+  addBlock: (draft: ScheduleBlockDraft) => Promise<ScheduleBlock>;
+  removeBlock: (id: string) => Promise<void>;
 }
 const SessionContext = createContext<Ctx | null>(null);
 const sessionsKey = ["sessions"] as const;
+const blocksKey = ["schedule-blocks"] as const;
 export function SessionsProvider({ children }: { children: ReactNode }) {
   const [service] = useState<SessionService>(() => new DemoSessionService(demoSessions));
   const queryClient = useQueryClient();
@@ -44,6 +55,15 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: sessionsKey }),
   });
+  const blocks = useQuery({ queryKey: blocksKey, queryFn: () => service.listBlocks() });
+  const addBlock = useMutation({
+    mutationFn: (d: ScheduleBlockDraft) => service.addBlock(d),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: blocksKey }),
+  });
+  const removeBlock = useMutation({
+    mutationFn: (id: string) => service.removeBlock(id),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: blocksKey }),
+  });
   const visibleIds = new Set(students.map((x) => x.id));
   const value: Ctx = {
     sessions: (query.data ?? []).filter((x) => visibleIds.has(x.studentId)),
@@ -52,6 +72,9 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
     addSession: (draft) => create.mutateAsync(draft),
     addSessions: (drafts) => createMany.mutateAsync(drafts),
     setStatus: (id, status) => changeStatus.mutateAsync({ id, status }),
+    blocks: blocks.data ?? [],
+    addBlock: (d) => addBlock.mutateAsync(d),
+    removeBlock: (id) => removeBlock.mutateAsync(id),
   };
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

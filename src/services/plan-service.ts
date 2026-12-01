@@ -10,8 +10,6 @@ export function validatePlan(draft: PlanDraft) {
   if (draft.title.trim().length < 3) return "Informe um título para o plano.";
   if (!draft.startDate || !draft.reviewDate) return "Informe o início e a data de revisão.";
   if (draft.reviewDate < draft.startDate) return "A revisão não pode ser anterior ao início.";
-  if (draft.summary.trim().length < MIN_TEXT)
-    return `Descreva o resumo com pelo menos ${MIN_TEXT} caracteres.`;
   const goals = draft.goals;
   if (goals.length === 0) return "Inclua pelo menos uma meta.";
   if (goals.length > MAX_GOALS) return `Use no máximo ${MAX_GOALS} metas.`;

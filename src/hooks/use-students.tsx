@@ -4,12 +4,13 @@ import { useContext, useState, type ReactNode } from "react";
 import { DemoStudentService } from "@/services/student-service";
 import { useAuth } from "@/hooks/use-auth";
 import { canSeeStudent } from "@/services/permissions";
-import type { Student, StudentDraft, StudentService } from "@/types/student";
+import type { Student, StudentDraft, StudentPatch, StudentService } from "@/types/student";
 interface StudentContextValue {
   students: Student[];
   isLoading: boolean;
   error: Error | null;
   addStudent: (draft: StudentDraft) => Promise<Student>;
+  updateStudent: (id: string, patch: StudentPatch) => Promise<Student>;
 }
 const StudentContext = createStableContext<StudentContextValue>("StudentContext");
 const studentsKey = ["students"] as const;
@@ -19,6 +20,10 @@ export function StudentsProvider({ children }: { children: ReactNode }) {
   const query = useQuery({ queryKey: studentsKey, queryFn: () => service.list() });
   const create = useMutation({
     mutationFn: (draft: StudentDraft) => service.create(draft),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: studentsKey }),
+  });
+  const update = useMutation({
+    mutationFn: (vars: { id: string; patch: StudentPatch }) => service.update(vars.id, vars.patch),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: studentsKey }),
   });
   const { role, assigned } = useAuth();
@@ -32,6 +37,7 @@ export function StudentsProvider({ children }: { children: ReactNode }) {
         isLoading: query.isPending,
         error: query.error,
         addStudent: (draft) => create.mutateAsync(draft),
+        updateStudent: (id, patch) => update.mutateAsync({ id, patch }),
       }}
     >
       {children}

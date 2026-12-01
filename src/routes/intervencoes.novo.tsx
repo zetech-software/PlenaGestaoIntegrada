@@ -202,7 +202,7 @@ function NewPlan() {
             </div>
             <div className="form-field full">
               <label htmlFor="plan-summary">
-                Resumo <span className="text-primary">*</span>
+                Resumo <span className="text-muted-foreground">(opcional)</span>
               </label>
               <Textarea
                 id="plan-summary"

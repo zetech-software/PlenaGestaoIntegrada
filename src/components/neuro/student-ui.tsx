@@ -3,9 +3,12 @@ import { ArrowUpRight, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { initials, studentAge } from "@/services/student-service";
 import type { Student, StudentStatus } from "@/types/student";
-export function StudentAvatar({ student }: { student: Student }) {
+export function StudentAvatar({ student, large }: { student: Student; large?: boolean }) {
+  const size = large ? " avatar-large" : "";
+  if (student.photo)
+    return <img className={`avatar avatar-photo${size}`} src={student.photo} alt={`Foto de ${student.name}`} />;
   return (
-    <span className={`avatar ${student.tone}`} aria-hidden="true">
+    <span className={`avatar ${student.tone}${size}`} aria-hidden="true">
       {initials(student.name)}
     </span>
   );

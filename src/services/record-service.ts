@@ -14,14 +14,12 @@ export function validateAnamnesis(draft: AnamnesisDraft) {
     return `Descreva a queixa principal com pelo menos ${MIN_TEXT} caracteres.`;
   return null;
 }
-/** Registro de sessão exige data, objetivos e observações. */
+/** Registro de sessão exige data e objetivos; observações são opcionais. */
 export function validateRecord(draft: RecordDraft) {
   if (!draft.date) return "Informe a data da sessão.";
   if (draft.date > demoDate) return "Não é possível registrar uma sessão futura.";
   if (draft.objectives.trim().length < MIN_TEXT)
     return `Descreva os objetivos com pelo menos ${MIN_TEXT} caracteres.`;
-  if (draft.observations.trim().length < MIN_TEXT)
-    return `Descreva as observações com pelo menos ${MIN_TEXT} caracteres.`;
   return null;
 }
 /** Mais recente primeiro. */

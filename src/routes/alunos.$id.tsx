@@ -16,6 +16,7 @@ import { StudentAvatar, StatusBadge, DemoFooter } from "@/components/neuro/stude
 import { PrintBrandMark } from "@/components/neuro/print-ui";
 import { formatDate, studentAge } from "@/services/student-service";
 import { ActivitySuggestions } from "@/components/neuro/activity-suggestions";
+import { EmergencyBadge, HealthSection, PackageSection, PhotoButton } from "@/components/neuro/student-care";
 import { ConsentSection } from "@/components/neuro/consent-section";
 import { ExportDataButton } from "@/components/neuro/export-data-button";
 import { useAuditView } from "@/hooks/use-audit";
@@ -100,7 +101,7 @@ function StudentProfile() {
       </div>
       <div className="page-heading">
         <div className="profile-heading">
-          <StudentAvatar student={student} />
+          <StudentAvatar student={student} large />
           <div>
             <h1>{student.name}</h1>
             <div className="profile-meta">
@@ -108,7 +109,9 @@ function StudentProfile() {
               <span>·</span>
               <span>{student.grade || "Série não informada"}</span>
               <StatusBadge status={student.status} />
+              <EmergencyBadge student={student} />
             </div>
+            <PhotoButton student={student} />
           </div>
         </div>
         <div className="heading-actions no-print">
@@ -166,6 +169,8 @@ function StudentProfile() {
           </h2>
           <p className="profile-note">{student.notes || "Nenhuma observação cadastral."}</p>
         </section>
+        <HealthSection student={student} />
+        <PackageSection student={student} />
       </div>
       {!consentsLoading && !hasConsent(consents, student.id, "tratamento") ? (
         <div className="demo-note no-print" role="alert">
