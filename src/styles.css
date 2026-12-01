@@ -1828,3 +1828,43 @@ input {
 .package-balance span { font-size: 0.875rem; color: var(--muted-foreground); }
 .block-list { display: grid; gap: 8px; margin-top: 12px; }
 .block-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; background: var(--card); }
+
+/* Relatório de acompanhamento (família / escola) */
+.report-controls { display: grid; gap: 14px; margin-bottom: 22px; }
+.report-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px; background: var(--muted); width: fit-content; }
+.report-tabs a { padding: 8px 14px; border-radius: 9px; font-weight: 600; color: var(--muted-foreground); }
+.report-tabs a.active { background: var(--card); color: var(--brand); box-shadow: 0 1px 3px rgb(0 0 0 / 0.08); }
+.report-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.report-fields label, .report-note-field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+.report-hint { font-size: 12px; color: var(--muted-foreground); }
+.report-doc { max-width: 820px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 36px; display: grid; gap: 22px; }
+.report-doc-head h1 { font-family: var(--font-display); color: var(--brand); font-size: 26px; margin: 6px 0; }
+.report-doc-head p { color: var(--muted-foreground); }
+.report-ident { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; padding: 16px; border-radius: 12px; background: color-mix(in oklch, var(--mint) 25%, transparent); }
+.report-ident dt { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted-foreground); }
+.report-ident dd { font-weight: 600; overflow-wrap: anywhere; }
+.report-block { break-inside: avoid; }
+.report-block h2 { font-family: var(--font-display); color: var(--brand); font-size: 17px; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 2px solid var(--mint); }
+.report-block ul { list-style: disc; padding-left: 20px; display: grid; gap: 4px; }
+.report-highlight { padding: 16px; border-left: 4px solid var(--sand); border-radius: 10px; background: color-mix(in oklch, var(--sand) 14%, transparent); }
+.report-highlight h2 { border: 0; padding: 0; }
+.report-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.report-totals div { padding: 12px; border: 1px solid var(--border); border-radius: 12px; text-align: center; }
+.report-totals strong { display: block; font-size: 24px; color: var(--primary); }
+.report-totals span { font-size: 12px; color: var(--muted-foreground); }
+.report-sessions { display: grid; gap: 12px; }
+.report-sessions li { break-inside: avoid; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; display: grid; gap: 4px; font-size: 14px; }
+.report-session-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.report-session-head span:not(.status) { color: var(--muted-foreground); font-size: 13px; }
+.report-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 30px; break-inside: avoid; }
+.report-sign div { display: grid; gap: 6px; text-align: center; font-size: 13px; }
+.report-sign span { border-top: 1px solid var(--foreground); }
+.report-disclaimer { font-size: 11px; color: var(--muted-foreground); }
+@media (max-width: 640px) {
+  .report-doc { padding: 20px; }
+  .report-ident, .report-totals { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+  .report-doc { border: 0; padding: 0; max-width: none; border-radius: 0; }
+  .report-doc-head .eyebrow { display: none; }
+}

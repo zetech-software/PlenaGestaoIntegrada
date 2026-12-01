@@ -32,6 +32,7 @@ import { Route as IntervencoesIdRouteImport } from './routes/intervencoes.$id'
 import { Route as IntervencoesNovoRouteImport } from './routes/intervencoes.novo'
 import { Route as AlunosIdAnamneseRouteImport } from './routes/alunos.$id_.anamnese'
 import { Route as AlunosIdProntuarioRouteImport } from './routes/alunos.$id_.prontuario'
+import { Route as AlunosIdRelatorioRouteImport } from './routes/alunos.$id_.relatorio'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -149,6 +150,11 @@ const AlunosIdProntuarioRoute = AlunosIdProntuarioRouteImport.update({
   path: '/$id/prontuario',
   getParentRoute: () => AlunosRoute,
 } as any)
+const AlunosIdRelatorioRoute = AlunosIdRelatorioRouteImport.update({
+  id: '/$id_/relatorio',
+  path: '/$id/relatorio',
+  getParentRoute: () => AlunosRoute,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/intervencoes/': typeof IntervencoesIndexRoute
   '/alunos/$id/anamnese': typeof AlunosIdAnamneseRoute
   '/alunos/$id/prontuario': typeof AlunosIdProntuarioRoute
+  '/alunos/$id/relatorio': typeof AlunosIdRelatorioRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/intervencoes': typeof IntervencoesIndexRoute
   '/alunos/$id/anamnese': typeof AlunosIdAnamneseRoute
   '/alunos/$id/prontuario': typeof AlunosIdProntuarioRoute
+  '/alunos/$id/relatorio': typeof AlunosIdRelatorioRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
@@ -230,6 +238,7 @@ export interface FileRoutesById {
   '/intervencoes/': typeof IntervencoesIndexRoute
   '/alunos/$id_/anamnese': typeof AlunosIdAnamneseRoute
   '/alunos/$id_/prontuario': typeof AlunosIdProntuarioRoute
+  '/alunos/$id_/relatorio': typeof AlunosIdRelatorioRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
@@ -258,6 +267,7 @@ export interface FileRouteTypes {
     | '/intervencoes/'
     | '/alunos/$id/anamnese'
     | '/alunos/$id/prontuario'
+    | '/alunos/$id/relatorio'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/intervencoes'
     | '/alunos/$id/anamnese'
     | '/alunos/$id/prontuario'
+    | '/alunos/$id/relatorio'
     | '/api/public/payments/webhook'
   id:
     | '__root__'
@@ -307,6 +318,7 @@ export interface FileRouteTypes {
     | '/intervencoes/'
     | '/alunos/$id_/anamnese'
     | '/alunos/$id_/prontuario'
+    | '/alunos/$id_/relatorio'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -488,6 +500,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlunosIdProntuarioRouteImport
       parentRoute: typeof AlunosRoute
     }
+    '/alunos/$id_/relatorio': {
+      id: '/alunos/$id_/relatorio'
+      path: '/$id/relatorio'
+      fullPath: '/alunos/$id/relatorio'
+      preLoaderRoute: typeof AlunosIdRelatorioRouteImport
+      parentRoute: typeof AlunosRoute
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -504,6 +523,7 @@ interface AlunosRouteChildren {
   AlunosIndexRoute: typeof AlunosIndexRoute
   AlunosIdAnamneseRoute: typeof AlunosIdAnamneseRoute
   AlunosIdProntuarioRoute: typeof AlunosIdProntuarioRoute
+  AlunosIdRelatorioRoute: typeof AlunosIdRelatorioRoute
 }
 
 const AlunosRouteChildren: AlunosRouteChildren = {
@@ -512,6 +532,7 @@ const AlunosRouteChildren: AlunosRouteChildren = {
   AlunosIndexRoute: AlunosIndexRoute,
   AlunosIdAnamneseRoute: AlunosIdAnamneseRoute,
   AlunosIdProntuarioRoute: AlunosIdProntuarioRoute,
+  AlunosIdRelatorioRoute: AlunosIdRelatorioRoute,
 }
 
 const AlunosRouteWithChildren =

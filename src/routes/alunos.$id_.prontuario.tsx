@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { FileText, Mail, MessageCircle, Plus, Printer, School } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { FileText, Mail, Plus, School } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -27,8 +27,6 @@ import {
 import { BackToProfile, EvolutionBadge, Field, TextField } from "@/components/neuro/record-ui";
 import { DemoFooter } from "@/components/neuro/student-ui";
 import { AttachmentsSection } from "@/components/neuro/attachments-section";
-import { historyMessage, mailtoLink } from "@/services/history-export";
-import { whatsappLink } from "@/services/reminder-service";
 
 export const Route = createFileRoute("/alunos/$id_/prontuario")({
   head: () => ({
@@ -90,7 +88,6 @@ function RecordPage() {
     ...anamneses.filter((a) => a.studentId === id).map((a) => a.updatedAt),
   ]);
 
-  const familyWhatsapp = whatsappLink(student.phone, historyMessage(student, list, "familia"));
 
   return (
     <main className="page">
@@ -111,50 +108,15 @@ function RecordPage() {
           ) : null}
         </div>
         <div className="heading-actions no-print">
-          <Button
-            variant="outline"
-            onClick={() => {
-              log("exportou", "prontuario", id, "histórico impresso/PDF");
-              window.print();
-            }}
-          >
-            <Printer /> Exportar histórico (PDF)
+          <Button variant="outline" asChild>
+            <Link to="/alunos/$id/relatorio" params={{ id }} search={{ para: "familia" }}>
+              <Mail /> Relatório para os pais
+            </Link>
           </Button>
           <Button variant="outline" asChild>
-            <a
-              href={mailtoLink(
-                student.email,
-                `Histórico de atendimentos — ${student.name}`,
-                historyMessage(student, list, "familia"),
-              )}
-              onClick={() => log("exportou", "prontuario", id, "histórico enviado à família por e-mail")}
-            >
-              <Mail /> Enviar aos pais
-            </a>
-          </Button>
-          {familyWhatsapp ? (
-            <Button variant="outline" asChild>
-              <a
-                href={familyWhatsapp}
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => log("exportou", "prontuario", id, "histórico enviado à família por WhatsApp")}
-              >
-                <MessageCircle /> WhatsApp dos pais
-              </a>
-            </Button>
-          ) : null}
-          <Button variant="outline" asChild>
-            <a
-              href={mailtoLink(
-                "",
-                `Histórico de acompanhamento — ${student.name}`,
-                historyMessage(student, list, "escola"),
-              )}
-              onClick={() => log("exportou", "prontuario", id, "histórico enviado à escola por e-mail")}
-            >
-              <School /> Enviar à escola
-            </a>
+            <Link to="/alunos/$id/relatorio" params={{ id }} search={{ para: "escola" }}>
+              <School /> Relatório para a escola
+            </Link>
           </Button>
           <Button onClick={() => setOpen((v) => !v)}>
             <Plus /> Registrar sessão
