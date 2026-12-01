@@ -5,6 +5,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Building2, Search, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { MaskedInput } from "@/components/ui/masked-input";
 import {
   Select,
   SelectContent,
@@ -271,12 +272,13 @@ function PlatformPage() {
             </div>
             <div className="form-field">
               <label htmlFor="t-doc">{independent ? "CPF" : "CNPJ"}</label>
-              <Input
+              <MaskedInput
                 id="t-doc"
-                inputMode="numeric"
+                mask={independent ? "cpf" : "cnpj"}
+                placeholder={independent ? "000.000.000-00" : "00.000.000/0000-00"}
                 value={form.document}
-                maxLength={18}
-                onChange={(e) => setForm({ ...form, document: e.target.value })}
+                maxLength={independent ? 14 : 18}
+                onValueChange={(document) => setForm({ ...form, document })}
               />
             </div>
             {independent ? (
@@ -362,11 +364,14 @@ function PlatformPage() {
             </div>
             <div className="form-field">
               <label htmlFor="t-phone">Telefone</label>
-              <Input
+              <MaskedInput
                 id="t-phone"
+                mask="phone"
+                autoComplete="tel-national"
+                placeholder="(00) 00000-0000"
                 value={form.phone}
-                maxLength={30}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                maxLength={15}
+                onValueChange={(phone) => setForm({ ...form, phone })}
               />
             </div>
           </div>
