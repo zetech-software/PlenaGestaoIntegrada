@@ -1,6 +1,7 @@
 import { PlatformDashboard } from "@/components/neuro/platform-dashboard";
 import { Fragment, useState, type FormEvent } from "react";
 import { ClientPayments, ClientPlanEditor } from "@/components/neuro/client-billing";
+import { ClientAccess } from "@/components/neuro/client-access";
 import { createFileRoute } from "@tanstack/react-router";
 import { Building2, Search, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -114,7 +115,7 @@ function PlatformPage() {
   const plans = plansQuery.data ?? [];
   const activePlans = plans.filter((p) => p.active);
   const tiers = useTiers().data ?? [];
-  const [open, setOpen] = useState<{ id: string; view: "plano" | "financeiro" } | null>(null);
+  const [open, setOpen] = useState<{ id: string; view: "plano" | "financeiro" | "acesso" } | null>(null);
   const formTier = tiers.find((t) => t.id === form.tierId);
   const qc = useQueryClient();
   const today = todayIso();
@@ -484,6 +485,17 @@ function PlatformPage() {
               >
                 Financeiro
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  setOpen(
+                    open?.id === t.id && open.view === "acesso" ? null : { id: t.id, view: "acesso" },
+                  )
+                }
+              >
+                Acesso
+              </Button>
               {t.status === "Suspenso" ? (
                 <Button size="sm" onClick={() => void change(t.id, "Ativo")}>
                   Reativar
@@ -512,6 +524,7 @@ function PlatformPage() {
             {open?.id === t.id && open.view === "financeiro" ? (
               <ClientPayments tenant={t} tiers={tiers} plans={plans} />
             ) : null}
+            {open?.id === t.id && open.view === "acesso" ? <ClientAccess tenant={t} /> : null}
           </Fragment>
         ))}
       </div>

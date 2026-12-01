@@ -113,3 +113,52 @@ export const provisionTenant = createServerFn({ method: "POST" })
     if (rErr) return undo("Não foi possível atribuir o perfil do responsável.");
     return { id: tenant.id };
   });
+
+export interface TempPasswordResult {
+  error?: string;
+  email?: string;
+  password?: string;
+}
+
+/** Operador gera uma senha temporária para o responsável do cliente (sem depender de e-mail). */
+export const resetTenantOwnerPassword = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { tenantId: string }) => {
+    const tenantId = String(input?.tenantId ?? "");
+    if (!/^[0-9a-f-]{36}$/i.test(tenantId)) throw new Error("Cliente inválido.");
+    return { tenantId };
+  })
+  .handler(async ({ data, context }): Promise<TempPasswordResult> => {
+    const { data: isOperator } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "plataforma",
+    });
+    if (!isOperator) return { error: "Apenas o operador da plataforma gera senhas." };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: tenant } = await supabaseAdmin
+      .from("tenants")
+      .select("owner_email")
+      .eq("id", data.tenantId)
+      .maybeSingle();
+    if (!tenant) return { error: "Cliente não encontrado." };
+    const { data: owner } = await supabaseAdmin
+      .from("profiles")
+      .select("id, email")
+      .eq("tenant_id", data.tenantId)
+      .eq("email", tenant.owner_email)
+      .maybeSingle();
+    if (!owner) return { error: "O responsável deste cliente ainda não tem conta." };
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
+    const bytes = crypto.getRandomValues(new Uint8Array(10));
+    const password =
+      Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("") + "#" + (bytes[0] % 10);
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(owner.id, {
+      password,
+      email_confirm: true,
+    });
+    if (error) {
+      console.error("resetTenantOwnerPassword failed", error);
+      return { error: "Não foi possível gerar a senha." };
+    }
+    return { email: owner.email ?? tenant.owner_email, password };
+  });
