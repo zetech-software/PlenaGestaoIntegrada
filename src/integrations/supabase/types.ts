@@ -31,6 +31,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           development?: string
@@ -93,6 +94,7 @@ export type Database = {
           user_email: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           at?: string
@@ -136,6 +138,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
@@ -168,6 +171,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -224,6 +228,7 @@ export type Database = {
           term_version: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           granted_on?: string
@@ -280,6 +285,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -337,6 +343,7 @@ export type Database = {
           strategy: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deadline: string
@@ -377,6 +384,7 @@ export type Database = {
           id: string
           tenant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
@@ -416,6 +424,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activities?: string
           created_at?: string
@@ -475,6 +484,7 @@ export type Database = {
           type: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date: string
@@ -533,6 +543,7 @@ export type Database = {
           tenant_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           student_id?: string
@@ -590,6 +601,7 @@ export type Database = {
           tone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           birth_date: string
           created_at?: string
@@ -653,6 +665,7 @@ export type Database = {
           name: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           annual_monthly_cents: number
           audience: string
@@ -703,6 +716,7 @@ export type Database = {
           tenant_id: string
           tier_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -779,6 +793,7 @@ export type Database = {
           updated_at: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_on?: string
@@ -844,6 +859,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -869,6 +885,7 @@ export type Database = {
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_on?: string
@@ -912,17 +929,18 @@ export type Database = {
       }
       whatsapp_assistant_settings: {
         Row: {
-          config: Json
+          config: NonNullable<Json>
           tenant_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          config: Json
+          config: NonNullable<Json>
           tenant_id?: string
           updated_at?: string
         }
         Update: {
-          config?: Json
+          config?: NonNullable<Json>
           tenant_id?: string
           updated_at?: string
         }
@@ -964,8 +982,11 @@ export type Database = {
           isSetofReturn: true
         }
       }
-      current_tenant_id: { Args: never; Returns: string }
-      current_term_version: { Args: never; Returns: string }
+      current_tenant_id: { Args: Record<PropertyKey, never>; Returns: string }
+      current_term_version: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       has_active_consent: {
         Args: { _purpose: string; _student_id: string }
         Returns: boolean
@@ -978,20 +999,23 @@ export type Database = {
         Returns: boolean
       }
       in_my_tenant: { Args: { _user_id: string }; Returns: boolean }
-      is_platform_operator: { Args: never; Returns: boolean }
-      is_staff: { Args: never; Returns: boolean }
-      is_tenant_admin: { Args: never; Returns: boolean }
+      is_platform_operator: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_tenant_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_therapists: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           full_name: string
           id: string
         }[]
       }
       staff_sees_member: { Args: { _user_id: string }; Returns: boolean }
-      tenant_is_active: { Args: never; Returns: boolean }
+      tenant_is_active: { Args: Record<PropertyKey, never>; Returns: boolean }
       tenant_seat_usage: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           tenant_id: string
           used: number
