@@ -17,6 +17,6 @@ describe("envio do acesso por WhatsApp", () => {
     expect(msg).toContain("Senha temporária: Abc12345xyz");
     const link = whatsappLink("11988564013", msg);
     expect(link.startsWith("https://wa.me/5511988564013?text=")).toBe(true);
-    expect(decodeURIComponent(link.split("text=")[1])).toBe(msg);
+    expect(decodeURIComponent(link.split("text=")[1] ?? "")).toBe(msg);
   });
 });

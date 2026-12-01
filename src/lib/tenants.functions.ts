@@ -151,7 +151,7 @@ export const resetTenantOwnerPassword = createServerFn({ method: "POST" })
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
     const bytes = crypto.getRandomValues(new Uint8Array(10));
     const password =
-      Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("") + "#" + (bytes[0] % 10);
+      Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("") + "#" + ((bytes[0] ?? 0) % 10);
     const { error } = await supabaseAdmin.auth.admin.updateUserById(owner.id, {
       password,
       email_confirm: true,
