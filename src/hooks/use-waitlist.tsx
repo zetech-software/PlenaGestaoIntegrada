@@ -1,8 +1,8 @@
-import { pilotFixtureStudentId } from "@/services/pilot-fixture-links";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { DemoWaitlistService } from "@/services/waitlist-service";
-import { demoWaitlist } from "@/data/demo-waitlist";
+import { useContext, useState, type ReactNode } from "react";
+import { createStableContext } from "@/lib/stable-context";
+import { CloudWaitlistService } from "@/services/waitlist-cloud";
+import type { SessionDraft } from "@/types/session";
 import { useStudents } from "@/hooks/use-students";
 import type { WaitlistDraft, WaitlistEntry, WaitlistService, WaitStatus } from "@/types/waitlist";
 interface Ctx {
@@ -12,16 +12,12 @@ interface Ctx {
   add: (draft: WaitlistDraft) => Promise<WaitlistEntry>;
   setStatus: (id: string, status: WaitStatus) => Promise<void>;
   remove: (id: string) => Promise<void>;
+  schedule: (id: string, drafts: SessionDraft[]) => Promise<void>;
 }
-const WaitlistContext = createContext<Ctx | null>(null);
+const WaitlistContext = createStableContext<Ctx>("Waitlist");
 const waitlistKey = ["waitlist"] as const;
 export function WaitlistProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<WaitlistService>(
-    () =>
-      new DemoWaitlistService(
-        demoWaitlist.map((row) => ({ ...row, studentId: pilotFixtureStudentId(row.studentId) })),
-      ),
-  );
+  const [service] = useState(() => new CloudWaitlistService());
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: waitlistKey, queryFn: () => service.list() });
   const { students, isLoading: studentsLoading } = useStudents();
@@ -40,6 +36,13 @@ export function WaitlistProvider({ children }: { children: ReactNode }) {
     add: (d) => add.mutateAsync(d),
     setStatus: (id, status) => setStatus.mutateAsync({ id, status }),
     remove: (id) => remove.mutateAsync(id),
+    schedule: async (id, drafts) => {
+      await service.schedule(id, drafts);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: waitlistKey }),
+        queryClient.invalidateQueries({ queryKey: ["sessions"] }),
+      ]);
+    },
   };
   return <WaitlistContext.Provider value={value}>{children}</WaitlistContext.Provider>;
 }

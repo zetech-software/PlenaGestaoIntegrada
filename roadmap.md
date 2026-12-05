@@ -1,5 +1,11 @@
 # Primeira entrega
 
+## Fase 2 — Produtividade e rotina clínica
+- [x] Persistir lista de espera com acesso separado por clínica e aluno
+- [x] Agendar diretamente da fila e concluir a espera somente após salvar a sessão
+- [x] Verificar fila, agendamento, recarga e rollback de conflitos; 180 testes passaram
+- [ ] Lembretes automáticos: aguardam autorização e configuração Meta por clínica
+
 ## Alertas de segurança selecionados
 - [x] Conferir convites: apenas operador autorizado cria ambientes novos e convida o responsável
 - [x] Substituir links compartilháveis dos arquivos clínicos por abertura autenticada; testes cobrem nova verificação após revogação

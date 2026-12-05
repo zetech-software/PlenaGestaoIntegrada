@@ -59,4 +59,5 @@ use the editor.
 - Use session_reservations as a trigger-maintained calendar occupancy ledger for both therapists; exclusion constraints prevent concurrent bookings even for appointments hidden by RLS.
 - Seed fictitious clinical data only in migrations for the designated demonstration tenant; never copy fixtures into new clients or seed on page load.
 
-- Remaining demo plan/charge/waitlist fixtures map only to fixed Pilot student UUIDs; their adapters stay in memory until those modules are explicitly migrated.
+- Remaining demo plan/charge fixtures map only to fixed Pilot student UUIDs; their adapters stay in memory until those modules are explicitly migrated.
+- Waitlist uses Cloud RLS; its scheduling RPC saves sessions and completes the queue entry in one transaction so conflicts never falsely conclude a pending request.

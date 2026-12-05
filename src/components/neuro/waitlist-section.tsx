@@ -14,12 +14,13 @@ import { useWaitlist } from "@/hooks/use-waitlist";
 import { waitingQueue } from "@/services/waitlist-service";
 import { formatDate } from "@/services/student-service";
 import { specialties, type Specialty } from "@/types/record";
-import { waitPeriods, type WaitPeriod } from "@/types/waitlist";
+import { waitPeriods, type WaitPeriod, type WaitlistEntry } from "@/types/waitlist";
 
 /** Quem aguarda uma vaga, por especialidade e período preferido. */
-export function WaitlistSection() {
+export function WaitlistSection({ onSchedule }: { onSchedule: (entry: WaitlistEntry) => void }) {
   const { students } = useStudents();
-  const { entries, isLoading, add, setStatus, remove } = useWaitlist();
+  const { entries, isLoading, error: loadError, add, remove } = useWaitlist();
+  const [busy, setBusy] = useState(false);
   const [studentId, setStudentId] = useState("");
   const [specialty, setSpecialty] = useState<Specialty>("Neuropsicopedagogia");
   const [period, setPeriod] = useState<WaitPeriod>("Qualquer");
@@ -29,11 +30,14 @@ export function WaitlistSection() {
   const nameOf = (id: string) => students.find((s) => s.id === id)?.name ?? "—";
 
   async function run(action: () => Promise<unknown>) {
+    setBusy(true);
     try {
       await action();
       setError("");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível salvar.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -116,11 +120,11 @@ export function WaitlistSection() {
             />
           </div>
         </div>
-        <Button type="submit">Adicionar à lista</Button>
+        <Button type="submit" disabled={busy || isLoading}>Adicionar à lista</Button>
       </form>
-      {error ? (
+      {error || loadError ? (
         <p role="alert" className="text-sm text-destructive mb-3">
-          {error}
+          {error || "Não foi possível carregar a lista de espera."}
         </p>
       ) : null}
       <div className="schedule">
@@ -140,11 +144,12 @@ export function WaitlistSection() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void run(() => setStatus(entry.id, "Agendado"))}
+              disabled={busy}
+              onClick={() => onSchedule(entry)}
             >
-              Marcar como agendado
+              Agendar
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => void run(() => remove(entry.id))}>
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => void run(() => remove(entry.id))}>
               Remover
             </Button>
           </div>

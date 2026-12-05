@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { useStudents } from "@/hooks/use-students";
 import { useSessions } from "@/hooks/use-sessions";
+import { useWaitlist } from "@/hooks/use-waitlist";
 import { WaitlistSection } from "@/components/neuro/waitlist-section";
 import { reminderMessage, whatsappLink } from "@/services/reminder-service";
 import {
@@ -108,6 +109,8 @@ function AgendaPage() {
   }
   const [selected, setSelected] = useState(clinicalToday());
   const [showForm, setShowForm] = useState(false);
+  const [waitingEntryId, setWaitingEntryId] = useState<string | null>(null);
+  const { schedule: scheduleWaitingEntry } = useWaitlist();
   const [therapistFilter, setTherapistFilter] = useState("all");
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -134,6 +137,7 @@ function AgendaPage() {
   const meetingStudent = students.find((student) => student.id === form.studentId);
 
   function openNewSession(date = selected, start = "09:00") {
+    setWaitingEntryId(null);
     setSelected(date);
     setForm({
       studentId: "",
@@ -179,7 +183,8 @@ function AgendaPage() {
         duration: Number(form.duration),
         type: form.type,
       }));
-      if (drafts.length > 1) await addSessions(drafts);
+      if (waitingEntryId) await scheduleWaitingEntry(waitingEntryId, drafts);
+      else if (drafts.length > 1) await addSessions(drafts);
       else if (drafts[0]) await addSession(drafts[0]);
       setError("");
       setShowForm(false);
@@ -725,7 +730,15 @@ function AgendaPage() {
           })}
         </div>
       </section>
-      <WaitlistSection />
+      <WaitlistSection onSchedule={(entry) => {
+        openNewSession();
+        setWaitingEntryId(entry.id);
+        setForm((current) => ({ ...current, studentId: entry.studentId,
+          therapistId: preferredTherapist(entry.studentId),
+          start: entry.period === "Tarde" ? "14:00" : "09:00",
+          type: entry.specialty,
+        }));
+      }} />
       <DemoFooter />
     </main>
   );

@@ -1193,6 +1193,29 @@ export type Database = {
           id: string
         }[]
       }
+      schedule_waitlist_entry: {
+        Args: { _entry_id: string; _sessions: Json }
+        Returns: {
+          created_at: string
+          date: string
+          duration: number
+          id: string
+          second_therapist_id: string | null
+          start: string
+          status: string
+          student_id: string
+          tenant_id: string
+          therapist_id: string
+          type: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "sessions"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       staff_sees_member: { Args: { _user_id: string }; Returns: boolean }
       tenant_is_active: { Args: Record<PropertyKey, never>; Returns: boolean }
       tenant_seat_usage: {
