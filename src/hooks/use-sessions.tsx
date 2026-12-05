@@ -52,7 +52,10 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
     onError: (_error, _vars, context) => {
       if (context?.previous) queryClient.setQueryData(sessionsKey, context.previous);
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: sessionsKey }),
+    onSettled: async () => {
+      await Promise.all([queryClient.invalidateQueries({ queryKey: sessionsKey }),
+        queryClient.invalidateQueries({ queryKey: ["attendance-events"] })]);
+    },
   });
   const blocks = useQuery({ queryKey: blocksKey, queryFn: () => service.listBlocks() });
   const addBlock = useMutation({

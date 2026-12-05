@@ -20,6 +20,7 @@ import {
   recordToRow,
 } from "./clinical-mappers";
 import { signedFile, uploadPhoto } from "./clinical-files";
+import { checkInSession } from "./attendance-service";
 import { validateAnamnesis, validateRecord } from "./record-service";
 import { validateBlock } from "./session-service";
 import type { Tables } from "@/integrations/supabase/types";
@@ -110,13 +111,7 @@ export class CloudSessionService implements SessionService {
     return (data ?? []).map(sessionFromRow);
   }
   async setStatus(id: string, status: SessionStatus) {
-    const { error } = await supabase
-      .from("sessions")
-      .update({ status })
-      .eq("id", id)
-      .select("id")
-      .single();
-    if (error) throw calendarError(error);
+    await checkInSession(id, status);
   }
   async listBlocks() {
     const { data, error } = await supabase.from("schedule_blocks").select("*").order("start_date");

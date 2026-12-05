@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { useStudents } from "@/hooks/use-students";
 import { useSessions } from "@/hooks/use-sessions";
+import { AttendanceCheckIn } from "@/components/neuro/attendance-checkin";
 import { useWaitlist } from "@/hooks/use-waitlist";
 import { WaitlistSection } from "@/components/neuro/waitlist-section";
 import { reminderMessage, whatsappLink } from "@/services/reminder-service";
@@ -624,6 +625,7 @@ function AgendaPage() {
           {selectedSession && selectedStudent ? (
             <>
               <p className="text-sm">{selectedSession.type}</p>
+              <AttendanceCheckIn session={selectedSession} student={selectedStudent} />
               {selectedSession.type === "Reunião com os pais" ? (
                 <p className="text-sm">
                   Responsável: {selectedStudent.guardian || "Não informado"}
@@ -688,14 +690,14 @@ function AgendaPage() {
             const student = students.find((x) => x.id === session.studentId);
             if (!student) return null;
             return (
-              <div className="appointment" key={session.id}>
+              <div className="appointment flex-wrap" key={session.id}>
                 <div className="appointment-time">
                   <strong>{session.start}</strong>
                   <small>{endTime(session)}</small>
                 </div>
                 <div className="appointment-divider" />
                 <StudentAvatar student={student} />
-                <div className="appointment-info">
+                <div className="appointment-info min-w-40">
                   <Link to="/alunos/$id" params={{ id: student.id }}>
                     <strong>{student.name}</strong>
                   </Link>
@@ -704,6 +706,7 @@ function AgendaPage() {
                   </small>
                 </div>
                 <span className={`status ${statusTone[session.status]}`}>{session.status}</span>
+                <AttendanceCheckIn session={session} student={student} />
                 {session.status === "Pendente" ? (
                   <ReminderLink student={student} session={session} />
                 ) : null}

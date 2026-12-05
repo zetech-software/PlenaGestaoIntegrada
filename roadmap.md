@@ -1,6 +1,8 @@
 # Primeira entrega
 
 ## Fase 2 — Produtividade e rotina clínica
+- [x] Check-in de presença e falta com saldo recalculado e ocorrência permanente no prontuário
+- [x] Testar presença, falta, repetição e correção sem descontos duplicados; 186 testes e fluxo real no navegador
 - [x] Persistir lista de espera com acesso separado por clínica e aluno
 - [x] Agendar diretamente da fila e concluir a espera somente após salvar a sessão
 - [x] Verificar fila, agendamento, recarga e rollback de conflitos; 180 testes passaram

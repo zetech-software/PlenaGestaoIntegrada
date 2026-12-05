@@ -27,6 +27,7 @@ import {
 import { BackToProfile, EvolutionBadge, Field, TextField } from "@/components/neuro/record-ui";
 import { DemoFooter } from "@/components/neuro/student-ui";
 import { AttachmentsSection } from "@/components/neuro/attachments-section";
+import { AttendanceHistory } from "@/components/neuro/attendance-history";
 
 export const Route = createFileRoute("/alunos/$id_/prontuario")({
   head: () => ({
@@ -297,6 +298,7 @@ function RecordPage() {
           ))}
         </ol>
       </section>
+      <AttendanceHistory studentId={id} />
       <AttachmentsSection studentId={id} origin="prontuario" />
       <DemoFooter />
     </main>

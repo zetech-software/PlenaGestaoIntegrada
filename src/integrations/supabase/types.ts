@@ -516,6 +516,74 @@ export type Database = {
           },
         ]
       }
+      session_attendance_events: {
+        Row: {
+          duration: number
+          id: string
+          note: string
+          previous_status: string
+          recorded_at: string
+          recorded_by: string | null
+          session_date: string
+          session_id: string
+          session_start: string
+          status: string
+          student_id: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          duration: number
+          id?: string
+          note?: string
+          previous_status: string
+          recorded_at?: string
+          recorded_by?: string | null
+          session_date: string
+          session_id: string
+          session_start: string
+          status: string
+          student_id: string
+          tenant_id?: string
+        }
+        Update: {
+          duration?: number
+          id?: string
+          note?: string
+          previous_status?: string
+          recorded_at?: string
+          recorded_by?: string | null
+          session_date?: string
+          session_id?: string
+          session_start?: string
+          status?: string
+          student_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_attendance_events_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_attendance_events_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_attendance_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       session_reservations: {
         Row: {
           occupied: unknown
@@ -562,6 +630,7 @@ export type Database = {
       }
       sessions: {
         Row: {
+          attendance_note: string
           created_at: string
           date: string
           duration: number
@@ -577,6 +646,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attendance_note?: string
           created_at?: string
           date: string
           duration: number
@@ -591,6 +661,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attendance_note?: string
           created_at?: string
           date?: string
           duration?: number
@@ -1140,9 +1211,14 @@ export type Database = {
     Functions: {
       can_access_student_file: { Args: { _path: string }; Returns: boolean }
       can_see_student: { Args: { _student_id: string }; Returns: boolean }
+      check_in_session: {
+        Args: { _note?: string; _session_id: string; _status: string }
+        Returns: undefined
+      }
       create_session_series: {
         Args: { _sessions: Json }
         Returns: {
+          attendance_note: string
           created_at: string
           date: string
           duration: number
@@ -1196,6 +1272,7 @@ export type Database = {
       schedule_waitlist_entry: {
         Args: { _entry_id: string; _sessions: Json }
         Returns: {
+          attendance_note: string
           created_at: string
           date: string
           duration: number
