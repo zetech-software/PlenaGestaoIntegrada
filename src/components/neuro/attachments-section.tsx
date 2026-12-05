@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useRecords } from "@/hooks/use-records";
 import { formatBytes, validateAttachment } from "@/services/attachment-service";
 import { formatDate } from "@/services/student-service";
-import { signedFile } from "@/services/clinical-files";
+import { downloadClinicalFile } from "@/services/clinical-files";
 import type { AttachmentOrigin } from "@/types/attachment";
 
 export function AttachmentsSection({
@@ -90,19 +90,24 @@ export function AttachmentsSection({
               key={a.id}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-card p-2"
             >
-              <a
-                href={a.url}
-                target="_blank"
-                rel="noreferrer"
-                className="flex min-w-0 items-center gap-2"
+              <Button
+                type="button"
+                variant="ghost"
+                className="flex h-auto min-w-0 justify-start gap-2 text-left"
                 onClick={(event) => {
-                  if (!a.storagePath) return;
+                  if (!a.storagePath) {
+                    window.open(a.url, "_blank", "noopener,noreferrer");
+                    return;
+                  }
                   event.preventDefault();
                   const tab = window.open("about:blank", "_blank");
                   if (tab) tab.opener = null;
-                  void signedFile("student-attachments", a.storagePath)
-                    .then((url) => {
-                      if (tab) tab.location.href = url;
+                  void downloadClinicalFile("student-attachments", a.storagePath)
+                    .then((blob) => {
+                      if (!tab) return;
+                      const url = URL.createObjectURL(blob);
+                      tab.location.href = url;
+                      window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
                     })
                     .catch((e: Error) => {
                       tab?.close();
@@ -117,7 +122,7 @@ export function AttachmentsSection({
                     {a.name} · {formatBytes(a.size)} · {formatDate(a.addedOn)}
                   </small>
                 </span>
-              </a>
+              </Button>
               <Button
                 type="button"
                 variant="ghost"

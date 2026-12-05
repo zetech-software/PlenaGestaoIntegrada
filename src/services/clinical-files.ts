@@ -3,7 +3,6 @@ import { validatePhoto } from "@/services/student-service";
 import { validateAttachment } from "@/services/attachment-service";
 import type { Attachment, AttachmentOrigin } from "@/types/attachment";
 
-export const FILE_URL_SECONDS = 300;
 export function clinicalFilePath(tenantId: string, studentId: string, filename: string) {
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   if (!uuid.test(tenantId) || !uuid.test(studentId) || !/^[\w.-]+$/.test(filename))
@@ -16,12 +15,22 @@ export async function tenantId() {
   if (!data) throw new Error("Clínica não identificada.");
   return data;
 }
+/** Every download checks the current user's storage policies; no bearer links escape. */
+export async function downloadClinicalFile(bucket: "student-photos" | "student-attachments", path: string) {
+  const { data, error } = await supabase.storage.from(bucket).download(path);
+  if (error || !data) throw new Error("Você não tem acesso ao arquivo ou ele não está disponível.");
+  return data;
+}
 export async function signedFile(bucket: "student-photos" | "student-attachments", path: string) {
-  const { data, error } = await supabase.storage
-    .from(bucket)
-    .createSignedUrl(path, FILE_URL_SECONDS);
-  if (error) throw error;
-  return data.signedUrl;
+  const blob = await downloadClinicalFile(bucket, path);
+  // Photos use local data, not remotely reusable signed storage links.
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string"
+      ? resolve(reader.result) : reject(new Error("Não foi possível abrir o arquivo."));
+    reader.onerror = () => reject(new Error("Não foi possível abrir o arquivo."));
+    reader.readAsDataURL(blob);
+  });
 }
 export async function uploadPhoto(studentId: string, dataUrl: string) {
   if (!/^data:image\/(jpeg|png|webp);base64,/.test(dataUrl)) throw new Error("Foto inválida.");
@@ -50,7 +59,7 @@ export async function listAttachments(): Promise<Attachment[]> {
       name: r.name,
       description: r.description,
       size: r.size,
-      url: await signedFile("student-attachments", r.storage_path),
+      url: "",
       storagePath: r.storage_path,
       addedOn: r.added_on,
     })),

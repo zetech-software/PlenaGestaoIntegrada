@@ -7,7 +7,7 @@ import {
   sessionFromRow,
   recordToRow,
 } from "@/services/clinical-mappers";
-import { clinicalFilePath, FILE_URL_SECONDS } from "@/services/clinical-files";
+import { clinicalFilePath } from "@/services/clinical-files";
 import { packageBalance } from "@/services/session-service";
 import type { Tables } from "@/integrations/supabase/types";
 const studentId = "00000000-0000-4000-8000-100000000001";
@@ -85,7 +85,6 @@ describe("persistência clínica", () => {
       `${tenant}/${studentId}/arquivo.pdf`,
     );
     expect(() => clinicalFilePath(tenant, studentId, "../arquivo.pdf")).toThrow();
-    expect(FILE_URL_SECONDS).toBe(300);
   });
   it("novo aluno não grava data URL nem URL pública no cadastro", () => {
     const row = studentDraftToRow({
