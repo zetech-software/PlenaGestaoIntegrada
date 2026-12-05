@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useRef, useState } from "react";
 import { AlertTriangle, Camera, HeartPulse, Pencil, Phone, Timer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,10 +30,12 @@ export function PhotoButton({ student }: { student: Student }) {
     if (problem) return setError(problem);
     const reader = new FileReader();
     reader.onload = () => {
-      void updateStudent(student.id, { photo: String(reader.result) }).then(() => {
-        log("editou", "aluno", student.id, "foto do aluno");
-        setError("");
-      });
+      void updateStudent(student.id, { photo: String(reader.result) })
+        .then(() => {
+          log("editou", "aluno", student.id, "foto do aluno");
+          setError("");
+        })
+        .catch((e: Error) => setError(e.message));
     };
     reader.readAsDataURL(file);
   }
@@ -46,7 +49,11 @@ export function PhotoButton({ student }: { student: Student }) {
           type="button"
           variant="ghost"
           size="sm"
-          onClick={() => void updateStudent(student.id, { photo: undefined })}
+          onClick={() =>
+            void updateStudent(student.id, { photo: undefined }).catch((e: Error) =>
+              setError(e.message),
+            )
+          }
         >
           Remover foto
         </Button>
@@ -142,36 +149,72 @@ function CareDialog({
           className="agenda-form"
           onSubmit={(e) => {
             e.preventDefault();
-            void updateStudent(student.id, form).then(() => {
-              log("editou", "aluno", student.id, "saúde e emergência");
-              onOpenChange(false);
-            });
+            void updateStudent(student.id, form)
+              .then(() => {
+                log("editou", "aluno", student.id, "saúde e emergência");
+                onOpenChange(false);
+              })
+              .catch((e: Error) => toast.error(e.message));
           }}
         >
           <div className="form-grid">
             <div className="form-field">
               <label htmlFor="em-name">Contato de emergência</label>
-              <Input id="em-name" maxLength={120} value={form.emergencyName} onChange={set("emergencyName")} />
+              <Input
+                id="em-name"
+                maxLength={120}
+                value={form.emergencyName}
+                onChange={set("emergencyName")}
+              />
             </div>
             <div className="form-field">
               <label htmlFor="em-phone">Telefone de emergência</label>
-              <Input id="em-phone" maxLength={30} value={form.emergencyPhone} onChange={set("emergencyPhone")} />
+              <Input
+                id="em-phone"
+                maxLength={30}
+                value={form.emergencyPhone}
+                onChange={set("emergencyPhone")}
+              />
             </div>
             <div className="form-field full">
               <label htmlFor="h-allergies">Alergias</label>
-              <Textarea id="h-allergies" rows={2} maxLength={500} value={form.allergies} onChange={set("allergies")} />
+              <Textarea
+                id="h-allergies"
+                rows={2}
+                maxLength={500}
+                value={form.allergies}
+                onChange={set("allergies")}
+              />
             </div>
             <div className="form-field full">
               <label htmlFor="h-food">Intolerâncias alimentares</label>
-              <Textarea id="h-food" rows={2} maxLength={500} value={form.foodIntolerances} onChange={set("foodIntolerances")} />
+              <Textarea
+                id="h-food"
+                rows={2}
+                maxLength={500}
+                value={form.foodIntolerances}
+                onChange={set("foodIntolerances")}
+              />
             </div>
             <div className="form-field full">
               <label htmlFor="h-seizure">Histórico de convulsões</label>
-              <Textarea id="h-seizure" rows={2} maxLength={500} value={form.seizureHistory} onChange={set("seizureHistory")} />
+              <Textarea
+                id="h-seizure"
+                rows={2}
+                maxLength={500}
+                value={form.seizureHistory}
+                onChange={set("seizureHistory")}
+              />
             </div>
             <div className="form-field full">
               <label htmlFor="h-notes">Outras condições importantes</label>
-              <Textarea id="h-notes" rows={2} maxLength={1000} value={form.healthNotes} onChange={set("healthNotes")} />
+              <Textarea
+                id="h-notes"
+                rows={2}
+                maxLength={1000}
+                value={form.healthNotes}
+                onChange={set("healthNotes")}
+              />
             </div>
           </div>
           <div className="form-actions">
@@ -219,7 +262,9 @@ export function PackageSection({ student }: { student: Student }) {
           const n = Number(hours.replace(",", "."));
           void updateStudent(student.id, {
             packageHours: Number.isFinite(n) && n > 0 ? Math.min(n, 500) : undefined,
-          });
+          })
+            .then(() => toast.success("Pacote salvo."))
+            .catch((e: Error) => toast.error(e.message));
         }}
       >
         <div className="form-field">

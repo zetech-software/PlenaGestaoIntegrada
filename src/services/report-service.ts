@@ -34,12 +34,13 @@ export function attendanceByTherapist(
   sessions: Session[],
   students: Student[],
   period?: Period,
+  team: Therapist[] = demoTherapists,
 ): TherapistAttendance[] {
   const visible = new Set(students.map((s) => s.id));
   const scoped = sessions.filter(
     (s) => visible.has(s.studentId) && (!period || inPeriod(s.date, period)),
   );
-  return demoTherapists.map((therapist) => {
+  return team.map((therapist) => {
     const own = scoped.filter((s) => sessionTherapistIds(s).includes(therapist.id));
     const attended = new Set(own.map((s) => s.studentId));
     const linked = students.filter((s) => demoTherapistByStudent[s.id] === therapist.id);
@@ -74,6 +75,7 @@ export function studentReport(
   records: RecordEntry[],
   plans: InterventionPlan[],
   period: Period,
+  team?: Therapist[],
 ): StudentReportRow[] {
   return students.map((student) => {
     const own = sessions.filter((s) => s.studentId === student.id && inPeriod(s.date, period));
@@ -81,7 +83,16 @@ export function studentReport(
     const goals = studentPlans.flatMap((p) => p.goals);
     return {
       student,
-      therapist: therapistOf(student.id)?.name ?? "Sem vínculo",
+      therapist: team
+        ? [
+            ...new Set(
+              own
+                .flatMap((s) => sessionTherapistIds(s))
+                .map((id) => team.find((t) => t.id === id)?.name)
+                .filter(Boolean),
+            ),
+          ].join(" + ") || "Sem atendimento"
+        : (therapistOf(student.id)?.name ?? "Sem vínculo"),
       done: own.filter((s) => s.status === "Realizado").length,
       missed: own.filter((s) => s.status === "Faltou").length,
       pending: own.filter((s) => s.status === "Pendente").length,

@@ -120,6 +120,12 @@ describe("cabeçalhos de segurança", () => {
       securityHeaders({ ...base, supabaseUrl: undefined })["Content-Security-Policy-Report-Only"],
     ).toContain("connect-src 'self' https://*.paddle.com;");
   });
+  it("permite fotos privadas apenas na origem configurada", () => {
+    const full = securityHeaders(base)["Content-Security-Policy-Report-Only"] ?? "";
+    const images = full.split("; ").find(d => d.startsWith("img-src"));
+    expect(images).toBe("img-src 'self' data: blob: https://proj.supabase.co");
+    expect(images).not.toContain("*");
+  });
   it("HSTS e upgrade-insecure-requests só em produção", () => {
     const prod = securityHeaders(base);
     expect(prod["Strict-Transport-Security"]).toBe("max-age=31536000; includeSubDomains");

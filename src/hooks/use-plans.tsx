@@ -1,3 +1,4 @@
+import { pilotFixtureStudentId } from "@/services/pilot-fixture-links";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { DemoPlanService, clampProgress } from "@/services/plan-service";
@@ -15,7 +16,12 @@ interface Ctx {
 const PlanContext = createContext<Ctx | null>(null);
 const plansKey = ["plans"] as const;
 export function PlansProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<PlanService>(() => new DemoPlanService(demoPlans));
+  const [service] = useState<PlanService>(
+    () =>
+      new DemoPlanService(
+        demoPlans.map((row) => ({ ...row, studentId: pilotFixtureStudentId(row.studentId) })),
+      ),
+  );
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: plansKey, queryFn: () => service.list() });
   const { students, isLoading: studentsLoading } = useStudents();

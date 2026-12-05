@@ -24,6 +24,7 @@ import { FinanceProvider } from "@/hooks/use-finance";
 import { TenantsProvider } from "@/hooks/use-tenants";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { LoginScreen } from "@/components/neuro/login-screen";
+import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
@@ -149,6 +150,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <Toaster />
       <AuthProvider>
         <AuthGate>
           <TenantsProvider>

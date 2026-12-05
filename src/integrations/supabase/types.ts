@@ -470,12 +470,103 @@ export type Database = {
           },
         ]
       }
+      schedule_blocks: {
+        Row: {
+          created_at: string
+          end_date: string
+          id: string
+          reason: string
+          start_date: string
+          tenant_id: string
+          therapist_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_date: string
+          id?: string
+          reason?: string
+          start_date: string
+          tenant_id?: string
+          therapist_id: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          id?: string
+          reason?: string
+          start_date?: string
+          tenant_id?: string
+          therapist_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedule_blocks_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schedule_blocks_therapist_id_fkey"
+            columns: ["therapist_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      session_reservations: {
+        Row: {
+          occupied: unknown
+          session_id: string
+          tenant_id: string
+          therapist_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          occupied: unknown
+          session_id: string
+          tenant_id: string
+          therapist_id: string
+        }
+        Update: {
+          occupied?: unknown
+          session_id?: string
+          tenant_id?: string
+          therapist_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_reservations_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_reservations_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "session_reservations_therapist_id_fkey"
+            columns: ["therapist_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sessions: {
         Row: {
           created_at: string
           date: string
           duration: number
           id: string
+          second_therapist_id: string | null
           start: string
           status: string
           student_id: string
@@ -490,6 +581,7 @@ export type Database = {
           date: string
           duration: number
           id?: string
+          second_therapist_id?: string | null
           start: string
           status?: string
           student_id: string
@@ -503,6 +595,7 @@ export type Database = {
           date?: string
           duration?: number
           id?: string
+          second_therapist_id?: string | null
           start?: string
           status?: string
           student_id?: string
@@ -512,6 +605,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "sessions_second_therapist_id_fkey"
+            columns: ["second_therapist_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "sessions_student_id_fkey"
             columns: ["student_id"]
@@ -582,19 +682,82 @@ export type Database = {
           },
         ]
       }
+      student_attachments: {
+        Row: {
+          added_on: string
+          created_at: string
+          description: string
+          id: string
+          name: string
+          origin: string
+          size: number
+          storage_path: string
+          student_id: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_on?: string
+          created_at?: string
+          description?: string
+          id?: string
+          name: string
+          origin: string
+          size: number
+          storage_path: string
+          student_id: string
+          tenant_id?: string
+        }
+        Update: {
+          added_on?: string
+          created_at?: string
+          description?: string
+          id?: string
+          name?: string
+          origin?: string
+          size?: number
+          storage_path?: string
+          student_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_attachments_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_attachments_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       students: {
         Row: {
+          allergies: string
           birth_date: string
           created_at: string
           email: string
+          emergency_name: string
+          emergency_phone: string
+          food_intolerances: string
           grade: string
           guardian: string
+          health_notes: string
           id: string
           name: string
           notes: string
+          package_hours: number | null
           phone: string
+          photo_path: string | null
           relationship: string
           school: string
+          seizure_history: string
           start_date: string
           status: string
           tenant_id: string
@@ -603,17 +766,25 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          allergies?: string
           birth_date: string
           created_at?: string
           email?: string
+          emergency_name?: string
+          emergency_phone?: string
+          food_intolerances?: string
           grade?: string
           guardian?: string
+          health_notes?: string
           id?: string
           name: string
           notes?: string
+          package_hours?: number | null
           phone?: string
+          photo_path?: string | null
           relationship?: string
           school?: string
+          seizure_history?: string
           start_date?: string
           status?: string
           tenant_id?: string
@@ -621,17 +792,25 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allergies?: string
           birth_date?: string
           created_at?: string
           email?: string
+          emergency_name?: string
+          emergency_phone?: string
+          food_intolerances?: string
           grade?: string
           guardian?: string
+          health_notes?: string
           id?: string
           name?: string
           notes?: string
+          package_hours?: number | null
           phone?: string
+          photo_path?: string | null
           relationship?: string
           school?: string
+          seizure_history?: string
           start_date?: string
           status?: string
           tenant_id?: string
@@ -959,6 +1138,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      can_access_student_file: { Args: { _path: string }; Returns: boolean }
       can_see_student: { Args: { _student_id: string }; Returns: boolean }
       create_session_series: {
         Args: { _sessions: Json }
@@ -967,6 +1147,7 @@ export type Database = {
           date: string
           duration: number
           id: string
+          second_therapist_id: string | null
           start: string
           status: string
           student_id: string

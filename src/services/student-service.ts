@@ -60,7 +60,7 @@ export function filterStudents(students: Student[], query: string, status: strin
 }
 export function studentAge(birthDate: string) {
   const birth = new Date(`${birthDate}T12:00:00Z`);
-  const reference = new Date(`${demoDate}T12:00:00Z`);
+  const reference = new Date();
   let age = reference.getUTCFullYear() - birth.getUTCFullYear();
   if (
     reference.getUTCMonth() < birth.getUTCMonth() ||

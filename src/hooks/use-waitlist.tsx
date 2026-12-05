@@ -1,3 +1,4 @@
+import { pilotFixtureStudentId } from "@/services/pilot-fixture-links";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { DemoWaitlistService } from "@/services/waitlist-service";
@@ -15,7 +16,12 @@ interface Ctx {
 const WaitlistContext = createContext<Ctx | null>(null);
 const waitlistKey = ["waitlist"] as const;
 export function WaitlistProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<WaitlistService>(() => new DemoWaitlistService(demoWaitlist));
+  const [service] = useState<WaitlistService>(
+    () =>
+      new DemoWaitlistService(
+        demoWaitlist.map((row) => ({ ...row, studentId: pilotFixtureStudentId(row.studentId) })),
+      ),
+  );
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: waitlistKey, queryFn: () => service.list() });
   const { students, isLoading: studentsLoading } = useStudents();

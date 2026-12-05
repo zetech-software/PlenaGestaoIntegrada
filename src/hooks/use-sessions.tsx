@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { DemoSessionService } from "@/services/session-service";
-import { demoSessions } from "@/data/demo-sessions";
+import { CloudSessionService } from "@/services/clinical-cloud";
 import { useStudents } from "@/hooks/use-students";
 import type {
   ScheduleBlock,
@@ -26,7 +25,7 @@ const SessionContext = createContext<Ctx | null>(null);
 const sessionsKey = ["sessions"] as const;
 const blocksKey = ["schedule-blocks"] as const;
 export function SessionsProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<SessionService>(() => new DemoSessionService(demoSessions));
+  const [service] = useState<SessionService>(() => new CloudSessionService());
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: sessionsKey, queryFn: () => service.list() });
   const { students, isLoading: studentsLoading } = useStudents();
@@ -68,7 +67,7 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
   const value: Ctx = {
     sessions: (query.data ?? []).filter((x) => visibleIds.has(x.studentId)),
     isLoading: query.isPending || studentsLoading,
-    error: query.error,
+    error: query.error ?? blocks.error,
     addSession: (draft) => create.mutateAsync(draft),
     addSessions: (drafts) => createMany.mutateAsync(drafts),
     setStatus: (id, status) => changeStatus.mutateAsync({ id, status }),

@@ -1,0 +1,1 @@
+ALTER POLICY "Ver alunos permitidos" ON public.students USING (public.is_staff() OR EXISTS (SELECT 1 FROM public.student_assignments a WHERE a.user_id=auth.uid() AND a.student_ref=students.id AND a.tenant_id=public.current_tenant_id()));

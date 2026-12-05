@@ -1,18 +1,45 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { FinanceProvider } from "@/hooks/use-finance";
 import { PlansProvider } from "@/hooks/use-plans";
 import { RecordsProvider } from "@/hooks/use-records";
 import { SessionsProvider } from "@/hooks/use-sessions";
 import { StudentsProvider } from "@/hooks/use-students";
+import {
+  CloudStudentService,
+  CloudSessionService,
+  CloudRecordService,
+} from "@/services/clinical-cloud";
+import { demoStudents } from "@/data/demo-students";
+import { demoSessions } from "@/data/demo-sessions";
+import { demoTherapists } from "@/data/demo-therapists";
+import { demoAnamneses, demoRecords } from "@/data/demo-records";
 import { Route } from "@/routes/relatorios";
 
 vi.mock("@/hooks/use-auth", () => ({
   useAuth: () => ({ role: "admin", assigned: [] }),
 }));
 
-afterEach(cleanup);
+vi.mock("@/hooks/use-therapists", () => ({
+  useTherapists: () => ({ therapists: demoTherapists }),
+}));
+vi.mock("@/services/clinical-files", () => ({
+  listAttachments: async () => [],
+  addAttachment: vi.fn(),
+  removeAttachment: vi.fn(),
+}));
+beforeEach(() => {
+  vi.spyOn(CloudStudentService.prototype, "list").mockResolvedValue(demoStudents);
+  vi.spyOn(CloudSessionService.prototype, "list").mockResolvedValue(demoSessions);
+  vi.spyOn(CloudSessionService.prototype, "listBlocks").mockResolvedValue([]);
+  vi.spyOn(CloudRecordService.prototype, "listAnamneses").mockResolvedValue(demoAnamneses);
+  vi.spyOn(CloudRecordService.prototype, "listRecords").mockResolvedValue(demoRecords);
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 function renderReports() {
   const Page = Route.options.component as () => React.JSX.Element;
   return render(

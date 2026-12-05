@@ -237,7 +237,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           ) : null}
         </nav>
         <div className="sidebar-bottom">
-          <div className="demo-indicator">Versão demonstrativa</div>
+          <div className="demo-indicator">Gestão integrada</div>
           <p>Um novo olhar para cada jornada.</p>
         </div>
       </aside>

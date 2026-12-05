@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useTherapists } from "@/hooks/use-therapists";
 import { useStudents } from "@/hooks/use-students";
 import { useSessions } from "@/hooks/use-sessions";
 import { useRecords } from "@/hooks/use-records";
@@ -60,6 +61,7 @@ const kindLabels: Record<Kind, string> = {
 const pct = (value: number | null) => (value === null ? "—" : `${value}%`);
 
 function ReportsPage() {
+  const { therapists: team } = useTherapists();
   const { students, isLoading: studentsLoading } = useStudents();
   const { sessions, isLoading: sessionsLoading } = useSessions();
   const { records, isLoading: recordsLoading } = useRecords();
@@ -140,10 +142,10 @@ function ReportsPage() {
         ) : (
           <>
             {kind === "frequencia" ? (
-              <TherapistTable rows={attendanceByTherapist(sessions, students, period)} />
+              <TherapistTable rows={attendanceByTherapist(sessions, students, period, team)} />
             ) : null}
             {kind === "alunos" ? (
-              <StudentsTable rows={studentReport(students, sessions, records, plans, period)} />
+              <StudentsTable rows={studentReport(students, sessions, records, plans, period, team)} />
             ) : null}
             {kind === "planos" ? <PlansTable rows={planReport(plans, students, period)} /> : null}
             {kind === "financeiro" ? (

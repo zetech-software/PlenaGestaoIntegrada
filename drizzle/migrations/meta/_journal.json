@@ -127,6 +127,34 @@
       "when": 1795271613457,
       "tag": "0017_whatsapp_assistant_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796509852069,
+      "tag": "0018_persist_clinical_care_files_and_joint_calendar",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796509969415,
+      "tag": "0019_seed_pilot_clinical_data_with_real_links",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796510233156,
+      "tag": "0020_allow_staff_read_newly_created_student",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796510596107,
+      "tag": "0021_include_clinical_administrators_in_professional_list",
+      "breakpoints": true
     }
   ]
 }

@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { calendarSessionTimes } from "@/services/session-calendar";
 import { endTime, sessionTherapistIds } from "@/services/session-service";
-import { demoTherapists } from "@/data/demo-therapists";
+import { useTherapists } from "@/hooks/use-therapists";
 import type { Session } from "@/types/session";
 import type { Student } from "@/types/student";
 
@@ -38,6 +38,7 @@ export default function SessionCalendar({
   onNewSession,
   onSelectSession,
 }: Props) {
+  const { therapists } = useTherapists();
   const calendar = useRef<FullCalendar>(null);
   const [view, setView] = useState("timeGridWeek");
   const [title, setTitle] = useState("");
@@ -64,7 +65,7 @@ export default function SessionCalendar({
         classNames: [`session-event-${session.status.toLowerCase()}`],
         extendedProps: {
           session,
-          therapist: demoTherapists
+          therapist: therapists
             .filter((item) => sessionTherapistIds(session).includes(item.id))
             .map((item) => item.name)
             .join(" + "),

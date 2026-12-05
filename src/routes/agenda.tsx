@@ -34,8 +34,9 @@ import {
 } from "@/services/session-service";
 import { formatDate } from "@/services/student-service";
 import { sessionStatuses, type SessionStatus } from "@/types/session";
-import { demoDate } from "@/data/demo-students";
-import { demoTherapistByStudent, demoTherapists } from "@/data/demo-therapists";
+import { clinicalToday } from "@/services/clinical-date";
+import { useTherapists } from "@/hooks/use-therapists";
+import { useAuth } from "@/hooks/use-auth";
 import { StudentAvatar, DemoFooter } from "@/components/neuro/student-ui";
 
 const SessionCalendar = lazy(() => import("@/components/neuro/session-calendar"));
@@ -79,17 +80,20 @@ const asDate = (d: string) => new Date(`${d}T12:00:00Z`);
 
 function AgendaPage() {
   const { students } = useStudents();
+  const { therapists } = useTherapists();
+  const { session: account, role } = useAuth();
+  const preferredTherapist = (studentId: string) => role === "terapeuta" ? account?.user.id ?? "" : sessions.find(s => s.studentId === studentId)?.therapistId ?? therapists[0]?.id ?? "";
   const { sessions, isLoading, addSession, addSessions, setStatus, blocks, addBlock, removeBlock } =
     useSessions();
   const [showBlock, setShowBlock] = useState(false);
   const [blockError, setBlockError] = useState("");
   const [blockForm, setBlockForm] = useState({
     therapistId: "",
-    startDate: demoDate,
-    endDate: demoDate,
+    startDate: clinicalToday(),
+    endDate: clinicalToday(),
     reason: "",
   });
-  const therapistName = (id: string) => demoTherapists.find((t) => t.id === id)?.name ?? "Profissional";
+  const therapistName = (id: string) => therapists.find((t) => t.id === id)?.name ?? "Profissional";
   async function submitBlock(event: React.FormEvent) {
     event.preventDefault();
     const problem = validateBlock(blockForm);
@@ -102,7 +106,7 @@ function AgendaPage() {
       setBlockError(e instanceof Error ? e.message : "Não foi possível travar o período.");
     }
   }
-  const [selected, setSelected] = useState(demoDate);
+  const [selected, setSelected] = useState(clinicalToday());
   const [showForm, setShowForm] = useState(false);
   const [therapistFilter, setTherapistFilter] = useState("all");
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
@@ -270,7 +274,7 @@ function AgendaPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos os profissionais</SelectItem>
-              {demoTherapists
+              {therapists
                 .filter((therapist) =>
                   sessions.some((session) => sessionTherapistIds(session).includes(therapist.id)),
                 )
@@ -355,7 +359,7 @@ function AgendaPage() {
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
-                    {demoTherapists.map((t) => (
+                    {therapists.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
                         {t.name}
                       </SelectItem>
@@ -467,7 +471,7 @@ function AgendaPage() {
                 <Select
                   value={form.studentId}
                   onValueChange={(v) =>
-                    setForm({ ...form, studentId: v, therapistId: demoTherapistByStudent[v] ?? "" })
+                    setForm({ ...form, studentId: v, therapistId: preferredTherapist(v) })
                   }
                 >
                   <SelectTrigger className="bg-card" aria-label="Aluno">
@@ -503,7 +507,7 @@ function AgendaPage() {
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent>
-                    {demoTherapists.map((t) => (
+                    {therapists.map((t) => (
                       <SelectItem key={t.id} value={t.id}>
                         {t.name}
                       </SelectItem>
@@ -532,7 +536,7 @@ function AgendaPage() {
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>
-                      {demoTherapists
+                      {therapists
                         .filter((therapist) => therapist.id !== form.therapistId)
                         .map((therapist) => (
                           <SelectItem key={therapist.id} value={therapist.id}>
@@ -621,7 +625,7 @@ function AgendaPage() {
                 </p>
               ) : null}
               <p className="text-sm text-muted-foreground">
-                {demoTherapists
+                {therapists
                   .filter((therapist) =>
                     sessionTherapistIds(selectedSession).includes(therapist.id),
                   )

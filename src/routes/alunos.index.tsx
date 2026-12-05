@@ -22,12 +22,12 @@ export const Route = createFileRoute("/alunos/")({
       {
         name: "description",
         content:
-          "Listagem demonstrativa de alunos da Plena Gestão Integrada, com busca e filtros por escola e status.",
+          "Listagem de alunos da Plena Gestão Integrada, com busca e filtros por escola e status.",
       },
       { property: "og:title", content: "Alunos | Plena Gestão Integrada" },
       {
         property: "og:description",
-        content: "Conheça os cadastros fictícios da demonstração neuropsicopedagógica.",
+        content: "Alunos, responsáveis e informações escolares em um único lugar.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -36,7 +36,7 @@ export const Route = createFileRoute("/alunos/")({
   component: StudentsPage,
 });
 function StudentsPage() {
-  const { students, isLoading } = useStudents();
+  const { students, isLoading, error } = useStudents();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const [status, setStatus] = useState("Todos");
@@ -113,6 +113,7 @@ function StudentsPage() {
           </Button>
         )}
       </div>
+      {error ? <p role="alert" className="text-destructive">Não foi possível carregar os alunos. Tente novamente.</p> : null}
       {isLoading ? (
         <p role="status" aria-busy="true">
           Carregando alunos...
@@ -124,7 +125,7 @@ function StudentsPage() {
         <span>
           {isLoading ? "Carregando..." : `${filtered.length} de ${students.length} alunos`}
         </span>
-        <span>Cadastros fictícios</span>
+
       </div>
       <DemoFooter />
     </main>

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, UserRound, School, Users, Info, Check } from "lucide-react";
+import { ArrowLeft, UserRound, School, Users, Check } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useStudents } from "@/hooks/use-students";
-import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
 import { DemoFooter } from "@/components/neuro/student-ui";
 import type { StudentStatus } from "@/types/student";
 export const Route = createFileRoute("/alunos/novo")({
@@ -22,12 +22,12 @@ export const Route = createFileRoute("/alunos/novo")({
       {
         name: "description",
         content:
-          "Cadastro de aluno para a demonstração da Plena Gestão Integrada. Dados não são armazenados permanentemente.",
+          "Cadastro de alunos e responsáveis com acompanhamento pela Plena Gestão Integrada.",
       },
       { property: "og:title", content: "Novo aluno | Plena Gestão Integrada" },
       {
         property: "og:description",
-        content: "Cadastro demonstrativo com informações fictícias do aluno, escola e responsável.",
+        content: "Informações do aluno, da escola e do responsável para acompanhamento.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -61,7 +61,7 @@ function Field({
         required={required}
         placeholder={placeholder}
         maxLength={150}
-        {...(type === "date" ? { max: demoDate, min: "1990-01-01" } : {})}
+        {...(type === "date" ? { max: clinicalToday(), min: "1990-01-01" } : {})}
       />
     </div>
   );
@@ -110,11 +110,6 @@ function NewStudent() {
           <p>O primeiro passo de uma nova jornada.</p>
         </div>
       </div>
-      <div className="demo-note">
-        <Info />
-        Use somente informações fictícias. Este cadastro é temporário e desaparece ao recarregar a
-        página.
-      </div>
       <form onSubmit={(event) => void onSubmit(event)}>
         <section className="form-section">
           <h2>
@@ -126,7 +121,7 @@ function NewStudent() {
               label="Nome completo"
               name="name"
               required
-              placeholder="Ex.: João Silva (fictício)"
+              placeholder="Ex.: João Silva"
             />
             <Field label="Data de nascimento" name="birthDate" type="date" required />
             <div className="form-field">
@@ -156,7 +151,7 @@ function NewStudent() {
           </h2>
           <p>O contexto escolar do aluno.</p>
           <div className="form-grid">
-            <Field label="Escola" name="school" placeholder="Nome fictício da escola" />
+            <Field label="Escola" name="school" placeholder="Nome da escola" />
             <Field
               label="Série / Ano"
               name="grade"
@@ -168,13 +163,13 @@ function NewStudent() {
           <h2>
             <Users /> Responsável
           </h2>
-          <p>Informações de contato demonstrativas.</p>
+          <p>Informações de contato do responsável.</p>
           <div className="form-grid">
             <Field
               label="Nome do responsável"
               name="guardian"
               required
-              placeholder="Nome fictício do responsável"
+              placeholder="Nome do responsável"
             />
             <div className="form-field">
               <label htmlFor="relationship">Parentesco</label>
@@ -199,7 +194,7 @@ function NewStudent() {
                 name="notes"
                 id="notes"
                 className="bg-card"
-                placeholder="Somente observações fictícias, sem dados clínicos."
+                placeholder="Observações importantes para o cadastro."
                 maxLength={1000}
               />
             </div>

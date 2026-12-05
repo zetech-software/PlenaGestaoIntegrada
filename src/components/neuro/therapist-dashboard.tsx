@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useStudents } from "@/hooks/use-students";
 import { useSessions } from "@/hooks/use-sessions";
-import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
 import { endTime, sessionsOn } from "@/services/session-service";
 import { StudentAvatar, StatusBadge, DemoFooter } from "./student-ui";
 
 export function TherapistDashboard() {
   const { students, isLoading: studentsLoading, error: studentsError } = useStudents();
   const { sessions, isLoading: sessionsLoading, error: sessionsError } = useSessions();
-  const [date, setDate] = useState(demoDate);
+  const [date, setDate] = useState(clinicalToday());
   const loading = studentsLoading || sessionsLoading;
   const appointments = sessionsOn(sessions, date);
   const stats = [

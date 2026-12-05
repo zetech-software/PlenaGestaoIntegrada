@@ -31,12 +31,12 @@ export const Route = createFileRoute("/alunos/$id")({
       {
         name: "description",
         content:
-          "Perfil cadastral demonstrativo com informações do aluno, escola e responsável na Plena Gestão Integrada.",
+          "Perfil cadastral com informações do aluno, escola e responsável na Plena Gestão Integrada.",
       },
       { property: "og:title", content: "Perfil do aluno | Plena Gestão Integrada" },
       {
         property: "og:description",
-        content: "Informações cadastrais fictícias, organizadas em um único perfil.",
+        content: "Informações cadastrais, organizadas em um único perfil.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -71,7 +71,7 @@ function StudentProfile() {
         <div className="empty-state">
           <UserRound />
           <h1>Aluno não encontrado</h1>
-          <p className="my-4">Os cadastros temporários deixam de existir ao recarregar a página.</p>
+          <p className="my-4">Este aluno não existe ou não está disponível para sua conta.</p>
           <Button asChild>
             <Link to="/alunos">Voltar para alunos</Link>
           </Button>
@@ -86,7 +86,7 @@ function StudentProfile() {
       {created && (
         <div className="demo-note">
           <CheckCircle2 />
-          Aluno cadastrado nesta demonstração. As informações não serão armazenadas permanentemente.
+          Aluno cadastrado com sucesso.
         </div>
       )}
       <div className="print-header" aria-hidden="true">
@@ -139,7 +139,7 @@ function StudentProfile() {
           <dl className="details">
             <Detail label="Nome completo" value={student.name} />
             <Detail label="Data de nascimento" value={formatDate(student.birthDate)} />
-            <Detail label="Idade na demonstração" value={`${studentAge(student.birthDate)} anos`} />
+            <Detail label="Idade" value={`${studentAge(student.birthDate)} anos`} />
             <Detail label="Data de cadastro" value={formatDate(student.startDate)} />
           </dl>
         </section>
@@ -182,13 +182,8 @@ function StudentProfile() {
       <ConsentSection student={student} />
       <ActivitySuggestions student={student} />
       <p className="print-footer">
-        Plena Gestão Integrada · Documento demonstrativo com dados fictícios.
+        Plena Gestão Integrada · Ficha cadastral do aluno.
       </p>
-      <div className="demo-note mt-6 no-print">
-        <Info />
-        Perfil cadastral demonstrativo. Anamnese e prontuário ficam nos botões acima. Os registros
-        são demonstrativos e não ficam guardados.
-      </div>
       <DemoFooter />
     </main>
   );

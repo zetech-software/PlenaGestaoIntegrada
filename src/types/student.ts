@@ -13,7 +13,7 @@ export interface Student {
   startDate: string;
   notes: string;
   tone: "green" | "warm" | "info";
-  /** Foto para identificação rápida (imagem em data URL, só nesta demonstração). */
+  /** Foto para identificação rápida (URL assinada; uploads usam data URL transitória). */
   photo?: string | undefined;
   emergencyName?: string | undefined;
   emergencyPhone?: string | undefined;

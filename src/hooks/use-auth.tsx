@@ -30,10 +30,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const [roles, links] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", userId),
-      supabase.from("student_assignments").select("student_id").eq("user_id", userId),
+      supabase.from("student_assignments").select("student_id, student_ref").eq("user_id", userId),
     ]);
     setRole(primaryRole((roles.data ?? []).map((r) => r.role)));
-    setAssigned((links.data ?? []).map((l) => l.student_id));
+    setAssigned((links.data ?? []).map((l) => l.student_ref ?? l.student_id));
   }, [userId]);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {

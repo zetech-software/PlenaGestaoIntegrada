@@ -86,7 +86,7 @@ export function DemoFooter() {
   return (
     <footer className="page-footer">
       <span>Plena Gestão Integrada · por Ze Tech</span>
-      <span>Ambiente demonstrativo · Todos os dados são fictícios</span>
+
     </footer>
   );
 }

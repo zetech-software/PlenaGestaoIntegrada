@@ -6,6 +6,7 @@ export interface Attachment {
   name: string;
   description: string;
   size: number;
-  url: string; // endereço temporário no navegador (demonstração)
+  url: string; // URL assinada de curta duração
+  storagePath?: string;
   addedOn: string;
 }

@@ -1,7 +1,7 @@
 import { PlenaMark } from "@/components/neuro/plena-logo";
 import { useBrandLogo } from "@/hooks/use-brand";
 import { formatDate } from "@/services/student-service";
-import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
 
 /** Logo da clínica (Configurações) ou, na falta dela, o símbolo padrão da Plena. */
 export function PrintBrandMark() {
@@ -24,14 +24,14 @@ export function PrintHeader({ title, detail }: { title: string; detail?: string 
           {detail ? ` · ${detail}` : ""} · por Ze Tech
         </small>
       </div>
-      <span className="print-date">Emitido em {formatDate(demoDate)}</span>
+      <span className="print-date">Emitido em {formatDate(clinicalToday())}</span>
     </div>
   );
 }
 export function PrintFooter() {
   return (
     <p className="print-footer">
-      Plena Gestão Integrada · Documento demonstrativo com dados fictícios.
+      Plena Gestão Integrada · Relatório de acompanhamento.
     </p>
   );
 }

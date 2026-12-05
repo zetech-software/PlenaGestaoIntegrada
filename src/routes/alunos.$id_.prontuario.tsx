@@ -16,7 +16,7 @@ import { RETENTION_YEARS, retentionUntil } from "@/services/export-service";
 import { useRecords } from "@/hooks/use-records";
 import { evolutionSummary, recordsFor } from "@/services/record-service";
 import { formatDate } from "@/services/student-service";
-import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
 import {
   evolutions,
   specialties,
@@ -59,7 +59,7 @@ function RecordPage() {
   const summary = evolutionSummary(list);
   const empty: RecordDraft = {
     studentId: id,
-    date: demoDate,
+    date: clinicalToday(),
     specialty: "Neuropsicopedagogia",
     objectives: "",
     activities: "",
@@ -172,7 +172,7 @@ function RecordPage() {
               <Input
                 type="date"
                 aria-label="Data da sessão"
-                max={demoDate}
+                max={clinicalToday()}
                 value={draft.date}
                 onChange={(e) => set("date")(e.target.value)}
               />

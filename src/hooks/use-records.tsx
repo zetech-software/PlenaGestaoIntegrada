@@ -1,8 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import type { Attachment } from "@/types/attachment";
-import { DemoRecordService } from "@/services/record-service";
-import { demoAnamneses, demoRecords } from "@/data/demo-records";
+import { CloudRecordService } from "@/services/clinical-cloud";
+import {
+  listAttachments,
+  addAttachment as uploadAttachment,
+  removeAttachment as deleteAttachment,
+} from "@/services/clinical-files";
+import type { AttachmentOrigin } from "@/types/attachment";
 import type {
   Anamnesis,
   AnamnesisDraft,
@@ -18,16 +23,19 @@ interface Ctx {
   saveAnamnesis: (d: AnamnesisDraft) => Promise<Anamnesis>;
   addRecord: (d: RecordDraft) => Promise<RecordEntry>;
   attachments: Attachment[];
-  addAttachment: (a: Omit<Attachment, "id">) => void;
-  removeAttachment: (id: string) => void;
+  addAttachment: (
+    file: File,
+    studentId: string,
+    origin: AttachmentOrigin,
+    description: string,
+  ) => Promise<void>;
+  removeAttachment: (id: string) => Promise<void>;
 }
 const RecordContext = createContext<Ctx | null>(null);
 const anamnesesKey = ["anamneses"] as const;
 const recordsKey = ["records"] as const;
 export function RecordsProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<RecordService>(
-    () => new DemoRecordService(demoAnamneses, demoRecords),
-  );
+  const [service] = useState<RecordService>(() => new CloudRecordService());
   const queryClient = useQueryClient();
   const anamneses = useQuery({ queryKey: anamnesesKey, queryFn: () => service.listAnamneses() });
   const records = useQuery({ queryKey: recordsKey, queryFn: () => service.listRecords() });
@@ -39,22 +47,33 @@ export function RecordsProvider({ children }: { children: ReactNode }) {
     mutationFn: (d: RecordDraft) => service.addRecord(d),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: recordsKey }),
   });
-  // Anexos ficam só nesta sessão do navegador, como o restante da demonstração.
-  const [attachments, setAttachments] = useState<Attachment[]>([]);
+  const attachments = useQuery({
+    queryKey: ["attachments"],
+    queryFn: listAttachments,
+    refetchInterval: 240000,
+  });
+  const upload = useMutation({
+    mutationFn: (d: {
+      file: File;
+      studentId: string;
+      origin: AttachmentOrigin;
+      description: string;
+    }) => uploadAttachment(d.file, d.studentId, d.origin, d.description),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attachments"] }),
+  });
+  const remove = useMutation({
+    mutationFn: deleteAttachment,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["attachments"] }),
+  });
   const value: Ctx = {
-    attachments,
-    addAttachment: (a) =>
-      setAttachments((list) => [...list, { ...a, id: `anexo-${Date.now()}-${list.length}` }]),
-    removeAttachment: (id) =>
-      setAttachments((list) => {
-        const found = list.find((x) => x.id === id);
-        if (found) URL.revokeObjectURL(found.url);
-        return list.filter((x) => x.id !== id);
-      }),
+    attachments: attachments.data ?? [],
+    addAttachment: (file, studentId, origin, description) =>
+      upload.mutateAsync({ file, studentId, origin, description }),
+    removeAttachment: (id) => remove.mutateAsync(id),
     anamneses: anamneses.data ?? [],
     records: records.data ?? [],
     isLoading: anamneses.isPending || records.isPending,
-    error: anamneses.error ?? records.error,
+    error: anamneses.error ?? records.error ?? attachments.error,
     saveAnamnesis: (d) => saveAnamnesis.mutateAsync(d),
     addRecord: (d) => addRecord.mutateAsync(d),
   };

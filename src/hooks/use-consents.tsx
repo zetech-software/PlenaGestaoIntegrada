@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { DemoConsentService } from "@/services/consent-service";
-import { demoConsents } from "@/data/demo-consents";
+import { CloudConsentService } from "@/services/clinical-governance-cloud";
 import { useStudents } from "@/hooks/use-students";
 import type { Consent, ConsentDraft, ConsentService } from "@/types/consent";
 interface Ctx {
@@ -14,7 +13,7 @@ interface Ctx {
 const ConsentContext = createContext<Ctx | null>(null);
 const consentsKey = ["consents"] as const;
 export function ConsentsProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<ConsentService>(() => new DemoConsentService(demoConsents));
+  const [service] = useState<ConsentService>(() => new CloudConsentService());
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: consentsKey, queryFn: () => service.list() });
   const { students, isLoading: studentsLoading } = useStudents();

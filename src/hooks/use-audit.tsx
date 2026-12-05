@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { DemoAuditService } from "@/services/audit-service";
+import { CloudAuditService } from "@/services/clinical-governance-cloud";
 import { useAuth } from "@/hooks/use-auth";
 import type { AuditAction, AuditEvent, AuditResource, AuditService } from "@/types/audit";
 interface Ctx {
@@ -18,7 +18,7 @@ const AuditContext = createContext<Ctx | null>(null);
 const auditKey = ["audit"] as const;
 const DEDUPE_MS = 1000;
 export function AuditProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<AuditService>(() => new DemoAuditService());
+  const [service] = useState<AuditService>(() => new CloudAuditService());
   const queryClient = useQueryClient();
   const { session, role } = useAuth();
   const query = useQuery({

@@ -83,7 +83,7 @@
 - [x] Isolamento por clínica no banco (tenant) e criação do cliente com convite — ver `docs/fase-4-multi-clinica.md`
 - [ ] Contrato, termos de uso e regra de suporte (LGPD)
 
-Demais módulos aguardam validação desta entrega. Sem banco permanente, dados reais ou funcionalidades clínicas sensíveis.
+Planos de intervenção, financeiro clínico e lista de espera ainda usam serviços em memória; dados de alunos, agenda, prontuários, consentimentos e auditoria persistem em Cloud.
 
 ## Plataforma (nov/2026)
 - [x] Relatório receita/custo/margem por plano no Dashboard
@@ -99,4 +99,12 @@ Demais módulos aguardam validação desta entrega. Sem banco permanente, dados 
 - [x] Saúde e emergência em destaque na ficha
 - [x] Observações do registro de sessão e resumo do plano agora opcionais
 - [x] Travas de agenda por profissional e período
-- [ ] Guardar fotos e anexos de forma permanente (depende de os alunos saírem da demonstração para o banco)
+- [x] Guardar fotos e anexos permanentemente em arquivos privados, com acesso por clínica e aluno
+
+## Fase 1 — Persistência real e arquivos privados
+- [x] Ampliar alunos, sessões conjuntas, travas e anexos com políticas por clínica/aluno
+- [x] Conectar alunos, agenda e prontuários aos serviços persistentes
+- [x] Migrar dados fictícios da Clínica Piloto com vínculos válidos
+- [x] Validar gravação após recarga, arquivos privados e isolamento entre contas
+
+Validação da Fase 1: 175 testes passaram; cadastro, foto, saúde, pacote, anamnese, evolução, PDF, sessão conjunta e trava foram relidos após recarga; conta terapeuta e segunda clínica não recebem alunos/arquivos sem acesso. O script SQL de impersonação não executou porque a conexão disponível não pode assumir authenticated; as verificações foram realizadas pela API autenticada e pelo navegador.

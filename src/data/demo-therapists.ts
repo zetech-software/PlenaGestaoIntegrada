@@ -3,7 +3,7 @@ import type { Specialty } from "@/types/record";
 export interface Therapist {
   id: string;
   name: string;
-  specialty: Specialty;
+  specialty?: Specialty;
 }
 // Equipe fictícia da demonstração. O vínculo real terapeuta–aluno vive em
 // student_assignments (Lovable Cloud); aqui ele alimenta apenas painel e relatórios.

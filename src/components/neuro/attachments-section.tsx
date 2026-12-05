@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useRecords } from "@/hooks/use-records";
 import { formatBytes, validateAttachment } from "@/services/attachment-service";
 import { formatDate } from "@/services/student-service";
-import { demoDate } from "@/data/demo-students";
+import { signedFile } from "@/services/clinical-files";
 import type { AttachmentOrigin } from "@/types/attachment";
 
 export function AttachmentsSection({
@@ -15,29 +15,29 @@ export function AttachmentsSection({
   studentId: string;
   origin: AttachmentOrigin;
 }) {
-  const { attachments, addAttachment, removeAttachment } = useRecords();
+  const { attachments, addAttachment, removeAttachment, error: loadError } = useRecords();
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const list = attachments.filter((a) => a.studentId === studentId && a.origin === origin);
 
-  function onFile(file: File | undefined) {
+  const [busy, setBusy] = useState(false);
+  async function onFile(file: File | undefined) {
     if (!file) return;
     const problem = validateAttachment(file);
     if (problem) {
       setError(problem);
     } else {
-      addAttachment({
-        studentId,
-        origin,
-        name: file.name,
-        description: description.trim(),
-        size: file.size,
-        url: URL.createObjectURL(file),
-        addedOn: demoDate,
-      });
-      setDescription("");
-      setError("");
+      setBusy(true);
+      try {
+        await addAttachment(file, studentId, origin, description.trim());
+        setDescription("");
+        setError("");
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Não foi possível anexar o documento.");
+      } finally {
+        setBusy(false);
+      }
     }
     if (input.current) input.current.value = "";
   }
@@ -59,7 +59,12 @@ export function AttachmentsSection({
           onChange={(e) => setDescription(e.target.value)}
           className="bg-card"
         />
-        <Button type="button" variant="outline" onClick={() => input.current?.click()}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={busy}
+          onClick={() => input.current?.click()}
+        >
           <Paperclip /> Anexar PDF
         </Button>
         <input
@@ -71,9 +76,9 @@ export function AttachmentsSection({
           onChange={(e) => onFile(e.target.files?.[0])}
         />
       </div>
-      {error ? (
+      {error || loadError ? (
         <p className="ai-error" role="alert">
-          {error}
+          {error || "Não foi possível carregar os documentos."}
         </p>
       ) : null}
       {list.length === 0 ? (
@@ -85,7 +90,26 @@ export function AttachmentsSection({
               key={a.id}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-md border bg-card p-2"
             >
-              <a href={a.url} target="_blank" rel="noreferrer" className="flex min-w-0 items-center gap-2">
+              <a
+                href={a.url}
+                target="_blank"
+                rel="noreferrer"
+                className="flex min-w-0 items-center gap-2"
+                onClick={(event) => {
+                  if (!a.storagePath) return;
+                  event.preventDefault();
+                  const tab = window.open("about:blank", "_blank");
+                  if (tab) tab.opener = null;
+                  void signedFile("student-attachments", a.storagePath)
+                    .then((url) => {
+                      if (tab) tab.location.href = url;
+                    })
+                    .catch((e: Error) => {
+                      tab?.close();
+                      setError(e.message);
+                    });
+                }}
+              >
                 <FileText className="shrink-0 text-primary" size={18} />
                 <span className="min-w-0">
                   <strong className="block truncate">{a.description || a.name}</strong>
@@ -99,7 +123,13 @@ export function AttachmentsSection({
                 variant="ghost"
                 size="icon"
                 aria-label={`Remover ${a.name}`}
-                onClick={() => removeAttachment(a.id)}
+                disabled={busy}
+                onClick={() => {
+                  setBusy(true);
+                  void removeAttachment(a.id)
+                    .catch((e: Error) => setError(e.message))
+                    .finally(() => setBusy(false));
+                }}
               >
                 <Trash2 />
               </Button>

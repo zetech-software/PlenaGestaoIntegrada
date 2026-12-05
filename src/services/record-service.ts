@@ -1,3 +1,4 @@
+import { clinicalToday } from "@/services/clinical-date";
 import { demoDate } from "@/data/demo-students";
 import type {
   Anamnesis,
@@ -17,7 +18,7 @@ export function validateAnamnesis(draft: AnamnesisDraft) {
 /** Registro de sessão exige data e objetivos; observações são opcionais. */
 export function validateRecord(draft: RecordDraft) {
   if (!draft.date) return "Informe a data da sessão.";
-  if (draft.date > demoDate) return "Não é possível registrar uma sessão futura.";
+  if (draft.date > clinicalToday()) return "Não é possível registrar uma sessão futura.";
   if (draft.objectives.trim().length < MIN_TEXT)
     return `Descreva os objetivos com pelo menos ${MIN_TEXT} caracteres.`;
   return null;

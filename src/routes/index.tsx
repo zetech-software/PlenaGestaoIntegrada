@@ -17,7 +17,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Agenda e alunos vinculados para acompanhar desenvolvimento, aprendizagem e cuidado. Dados demonstrativos.",
+          "Agenda e alunos vinculados para acompanhar desenvolvimento, aprendizagem e cuidado.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

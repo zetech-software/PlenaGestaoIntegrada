@@ -124,8 +124,7 @@ function AuditPage() {
           </table>
         )}
         <p className="report-note">
-          O registro é só de inclusão e, nesta demonstração, fica em memória. Com banco de dados,
-          ele passa a ser permanente e só administradores o leem.
+          O histórico é permanente, não permite alteração ou exclusão de eventos e só administradores da clínica podem consultá-lo.
         </p>
       </section>
       <DemoFooter />

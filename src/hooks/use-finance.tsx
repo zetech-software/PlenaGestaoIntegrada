@@ -1,3 +1,4 @@
+import { pilotFixtureStudentId } from "@/services/pilot-fixture-links";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { DemoFinanceService } from "@/services/finance-service";
@@ -17,7 +18,12 @@ interface Ctx {
 const FinanceContext = createContext<Ctx | null>(null);
 const financeKey = ["charges"] as const;
 export function FinanceProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<FinanceService>(() => new DemoFinanceService(demoCharges));
+  const [service] = useState<FinanceService>(
+    () =>
+      new DemoFinanceService(
+        demoCharges.map((row) => ({ ...row, studentId: pilotFixtureStudentId(row.studentId) })),
+      ),
+  );
   const queryClient = useQueryClient();
   const { role } = useAuth();
   // Terapeuta não vê financeiro: nem a consulta é feita.

@@ -1,7 +1,7 @@
 import { createStableContext } from "@/lib/stable-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useContext, useState, type ReactNode } from "react";
-import { DemoStudentService } from "@/services/student-service";
+import { CloudStudentService } from "@/services/clinical-cloud";
 import { useAuth } from "@/hooks/use-auth";
 import { canSeeStudent } from "@/services/permissions";
 import type { Student, StudentDraft, StudentPatch, StudentService } from "@/types/student";
@@ -15,9 +15,13 @@ interface StudentContextValue {
 const StudentContext = createStableContext<StudentContextValue>("StudentContext");
 const studentsKey = ["students"] as const;
 export function StudentsProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<StudentService>(() => new DemoStudentService());
+  const [service] = useState<StudentService>(() => new CloudStudentService());
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: studentsKey, queryFn: () => service.list() });
+  const query = useQuery({
+    queryKey: studentsKey,
+    queryFn: () => service.list(),
+    refetchInterval: 240000,
+  });
   const create = useMutation({
     mutationFn: (draft: StudentDraft) => service.create(draft),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: studentsKey }),
@@ -27,9 +31,7 @@ export function StudentsProvider({ children }: { children: ReactNode }) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: studentsKey }),
   });
   const { role, assigned } = useAuth();
-  const visible = (query.data ?? []).filter(
-    (s) => canSeeStudent(role, assigned, s.id),
-  );
+  const visible = (query.data ?? []).filter((s) => canSeeStudent(role, assigned, s.id));
   return (
     <StudentContext.Provider
       value={{

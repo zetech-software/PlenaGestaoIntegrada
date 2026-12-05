@@ -25,36 +25,34 @@ import { useStudents } from "@/hooks/use-students";
 import { useSessions } from "@/hooks/use-sessions";
 import { endTime, sessionsOn } from "@/services/session-service";
 import { attendanceByTherapist, pendingSessions } from "@/services/report-service";
-import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
+import { useTherapists } from "@/hooks/use-therapists";
 import { StudentAvatar, StudentTable, DemoFooter } from "./student-ui";
 
-const monthData = {
-  Novembro: [
-    { week: "01–07", done: 10, planned: 2 },
-    { week: "08–14", done: 14, planned: 2 },
-    { week: "15–21", done: 12, planned: 3 },
-    { week: "22–28", done: 12, planned: 4 },
-  ],
-  Outubro: [
-    { week: "01–07", done: 8, planned: 3 },
-    { week: "08–14", done: 11, planned: 2 },
-    { week: "15–21", done: 9, planned: 3 },
-    { week: "22–31", done: 12, planned: 2 },
-  ],
-};
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 export function Dashboard() {
   const { students, isLoading: studentsLoading } = useStudents();
   const { sessions, isLoading: sessionsLoading } = useSessions();
+  const { therapists: team } = useTherapists();
+  const today = clinicalToday();
+  const dateLabel = new Date(`${today}T12:00:00`).toLocaleDateString("pt-BR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
   const isLoading = studentsLoading || sessionsLoading;
-  const appointments = sessionsOn(sessions, demoDate).filter((x) => x.status !== "Cancelado");
+  const appointments = sessionsOn(sessions, today).filter((x) => x.status !== "Cancelado");
   const confirmed = appointments.filter(
     (x) => x.status === "Confirmado" || x.status === "Realizado",
   ).length;
   const pending = pendingSessions(sessions);
-  const pendingToday = pending.filter((x) => x.date === demoDate).length;
-  const therapists = attendanceByTherapist(sessions, students);
-  const [month, setMonth] = useState<"Novembro" | "Outubro">("Novembro");
+  const pendingToday = pending.filter((x) => x.date === today).length;
+  const therapists = attendanceByTherapist(sessions, students, undefined, team);
+  const [month, setMonth] = useState(today.slice(0, 7));
+  const months = [...new Set([today.slice(0, 7), ...sessions.map((s) => s.date.slice(0, 7))])]
+    .sort()
+    .reverse();
   const active = students.filter((student) => student.status === "Ativo").length;
   const evaluation = students.filter((student) => student.status === "Em avaliação").length;
   const stats = [
@@ -93,20 +91,29 @@ export function Dashboard() {
       trend: false,
     },
   ];
-  const chartData = monthData[month];
+  const chartData = Array.from({ length: 5 }, (_, i) => {
+    const own = sessions.filter(
+      (s) => s.date.startsWith(month) && Math.floor((Number(s.date.slice(8)) - 1) / 7) === i,
+    );
+    return {
+      week: `${i * 7 + 1}–${Math.min((i + 1) * 7, 31)}`,
+      done: own.filter((s) => s.status === "Realizado").length,
+      planned: own.filter((s) => s.status === "Pendente" || s.status === "Confirmado").length,
+    };
+  });
   return (
     <main className="page">
       <div className="page-heading">
         <div>
           <div className="eyebrow">
-            <Sun size={15} /> SEXTA-FEIRA, 20 DE NOVEMBRO
+            <Sun size={15} /> {dateLabel}
           </div>
           <h1>Olá, seja bem-vinda!</h1>
           <p>Um novo dia para cuidar de histórias e construir possibilidades.</p>
         </div>
         <div className="heading-actions">
           <span className="date-label">
-            <CalendarDays size={14} /> 20 nov. 2026
+            <CalendarDays size={14} /> {new Date(`${today}T12:00:00`).toLocaleDateString("pt-BR")}
           </span>
           <Button asChild>
             <Link to="/alunos/novo">
@@ -163,9 +170,7 @@ export function Dashboard() {
               <li key={row.therapist.id}>
                 <div>
                   <strong>{row.therapist.name}</strong>
-                  <small>
-                    {row.therapist.specialty} · {row.students} alunos
-                  </small>
+                  <small>{row.students} alunos</small>
                 </div>
                 <div
                   className="therapist-bar"
@@ -199,7 +204,7 @@ export function Dashboard() {
                 Seu dia de atendimentos
                 <span className="count-pill">{appointments.length} hoje</span>
               </h2>
-              <p>Sexta-feira, 20 de novembro de 2026</p>
+              <p>{dateLabel}</p>
             </div>
             <Clock3 className="text-muted-foreground" size={17} />
           </div>
@@ -239,15 +244,21 @@ export function Dashboard() {
             <Select
               value={month}
               onValueChange={(value) => {
-                if (value === "Novembro" || value === "Outubro") setMonth(value);
+                setMonth(value);
               }}
             >
               <SelectTrigger className="w-28 bg-card" aria-label="Mês dos atendimentos">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="Novembro">Novembro</SelectItem>
-                <SelectItem value="Outubro">Outubro</SelectItem>
+                {months.map((m) => (
+                  <SelectItem key={m} value={m}>
+                    {new Date(`${m}-01T12:00:00`).toLocaleDateString("pt-BR", {
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
@@ -259,7 +270,7 @@ export function Dashboard() {
             <div
               className="chart"
               role="img"
-              aria-label={`Gráfico demonstrativo de atendimentos em ${month}: ${chartData.map((item) => `${item.week}: ${item.done} realizados e ${item.planned} previstos`).join("; ")}`}
+              aria-label={`Gráfico de atendimentos em ${month}: ${chartData.map((item) => `${item.week}: ${item.done} realizados e ${item.planned} previstos`).join("; ")}`}
             >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart
@@ -279,8 +290,7 @@ export function Dashboard() {
                     axisLine={false}
                     tickLine={false}
                     tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
-                    ticks={[0, 5, 10, 15, 20]}
-                    domain={[0, 20]}
+                    allowDecimals={false}
                   />
                   <Tooltip cursor={{ fill: "var(--muted)" }} />
                   <Bar
@@ -301,7 +311,6 @@ export function Dashboard() {
             <div className="chart-footer">
               <span className="legend">Realizados</span>
               <span className="legend light">Previstos</span>
-              <span>Dados demonstrativos</span>
             </div>
           </div>
         </section>
