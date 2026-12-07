@@ -1,6 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { validateTenant } from "@/services/tenant-service";
+import { accessDelivery, recoveryRedirect } from "@/services/access-share";
+
+const PUBLISHED_URL = "https://plenagestaointegrada.lovable.app";
 import type { TenantDraft, TenantKind } from "@/types/tenant";
 
 export interface ProvisionResult {
@@ -118,9 +121,14 @@ export interface TempPasswordResult {
   error?: string;
   email?: string;
   password?: string;
+  /** Conta já em uso: a troca de senha foi enviada ao e-mail do próprio responsável. */
+  emailSent?: boolean;
 }
 
-/** Operador gera uma senha temporária para o responsável do cliente (sem depender de e-mail). */
+/**
+ * Primeiro acesso: o operador gera uma senha temporária para o responsável que ainda nunca entrou.
+ * Conta já em uso: a senha não é alterada; o responsável recebe no próprio e-mail o link para trocá-la.
+ */
 export const resetTenantOwnerPassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { tenantId: string }) => {
@@ -148,6 +156,21 @@ export const resetTenantOwnerPassword = createServerFn({ method: "POST" })
       .eq("email", tenant.owner_email)
       .maybeSingle();
     if (!owner) return { error: "O responsável deste cliente ainda não tem conta." };
+    const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(owner.id);
+    if (accountError || !account?.user) return { error: "Não foi possível consultar a conta." };
+    const ownerEmail = account.user.email ?? owner.email ?? tenant.owner_email;
+    if (accessDelivery(account.user.last_sign_in_at) === "email") {
+      const { getRequest } = await import("@tanstack/react-start/server");
+      const redirectTo = recoveryRedirect(getRequest()?.headers.get("origin"), PUBLISHED_URL);
+      const { error: mailError } = await supabaseAdmin.auth.resetPasswordForEmail(ownerEmail, {
+        redirectTo,
+      });
+      if (mailError) {
+        console.error("resetTenantOwnerPassword recovery mail failed", mailError);
+        return { error: "Não foi possível enviar o e-mail de troca de senha." };
+      }
+      return { email: ownerEmail, emailSent: true };
+    }
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
     const bytes = crypto.getRandomValues(new Uint8Array(10));
     const password =
@@ -160,5 +183,5 @@ export const resetTenantOwnerPassword = createServerFn({ method: "POST" })
       console.error("resetTenantOwnerPassword failed", error);
       return { error: "Não foi possível gerar a senha." };
     }
-    return { email: owner.email ?? tenant.owner_email, password };
+    return { email: ownerEmail, password };
   });

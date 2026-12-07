@@ -10,9 +10,15 @@ interface Ctx {
   ready: boolean;
   role: AppRole | null;
   assigned: string[];
+  /** Chegou pelo link de troca de senha enviado ao próprio e-mail: precisa definir a nova senha. */
+  recovering: boolean;
+  finishRecovery: () => void;
   reloadAccess: () => Promise<void>;
   signOut: () => Promise<void>;
 }
+// Lido antes de o cliente de autenticação consumir o endereço do link.
+const arrivedByRecoveryLink =
+  typeof window !== "undefined" && /[#&?]type=recovery(&|$)/.test(window.location.hash);
 const AuthContext = createStableContext<Ctx>("AuthContext");
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
@@ -21,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [role, setRole] = useState<AppRole | null>(null);
   const [assigned, setAssigned] = useState<string[]>([]);
+  const [recovering, setRecovering] = useState(arrivedByRecoveryLink);
   const userId = session?.user.id;
   const reloadAccess = useCallback(async () => {
     if (!userId) {
@@ -38,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === "TOKEN_REFRESHED") return;
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
       setSession(s);
       if (!s) setReady(true);
     });
@@ -59,6 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ready,
         role,
         assigned,
+        recovering,
+        finishRecovery: () => setRecovering(false),
         reloadAccess,
         signOut: async () => {
           await queryClient.cancelQueries();

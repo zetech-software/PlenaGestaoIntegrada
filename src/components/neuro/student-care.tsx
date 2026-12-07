@@ -1,3 +1,5 @@
+import { useAuth } from "@/hooks/use-auth";
+import { canEditPackage } from "@/services/permissions";
 import { toast } from "sonner";
 import { useRef, useState } from "react";
 import { AlertTriangle, Camera, HeartPulse, Pencil, Phone, Timer } from "lucide-react";
@@ -232,6 +234,8 @@ function CareDialog({
 export function PackageSection({ student }: { student: Student }) {
   const { updateStudent } = useStudents();
   const { sessions } = useSessions();
+  const { role } = useAuth();
+  const canEdit = canEditPackage(role);
   const [hours, setHours] = useState(student.packageHours ? String(student.packageHours) : "");
   const balance = packageBalance(student.packageHours, sessions, student.id);
   return (
@@ -255,6 +259,7 @@ export function PackageSection({ student }: { student: Student }) {
       ) : (
         <p className="profile-note">Sem pacote contratado.</p>
       )}
+      {canEdit ? (
       <form
         className="mt-3 flex flex-wrap items-end gap-2 no-print"
         onSubmit={(e) => {
@@ -282,6 +287,11 @@ export function PackageSection({ student }: { student: Student }) {
           Salvar pacote
         </Button>
       </form>
+      ) : (
+        <p className="profile-note no-print">
+          As horas contratadas são alteradas pela administração da clínica.
+        </p>
+      )}
     </section>
   );
 }

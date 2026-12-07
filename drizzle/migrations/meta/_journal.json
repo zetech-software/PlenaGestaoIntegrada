@@ -176,6 +176,13 @@
       "when": 1796511851378,
       "tag": "0024_attendance_checkin_history",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796659247855,
+      "tag": "0025_revoke_access_with_role_and_guard_package_hours",
+      "breakpoints": true
     }
   ]
 }

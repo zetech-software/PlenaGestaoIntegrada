@@ -50,6 +50,10 @@ export function canSeeStudent(role: AppRole | null, assigned: string[], studentI
 export function canManageConsent(role: AppRole | null) {
   return role === "admin" || role === "clinica";
 }
+/** Horas contratadas são um dado comercial: só administração e clínica alteram (o banco também recusa). */
+export function canEditPackage(role: AppRole | null) {
+  return role === "admin" || role === "clinica";
+}
 /** Exportar todos os dados de um aluno é restrito a admin e clínica. */
 export function canExportStudent(role: AppRole | null) {
   return role === "admin" || role === "clinica";

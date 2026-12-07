@@ -62,3 +62,6 @@ use the editor.
 - Remaining demo plan/charge fixtures map only to fixed Pilot student UUIDs; their adapters stay in memory until those modules are explicitly migrated.
 - Waitlist uses Cloud RLS; its scheduling RPC saves sessions and completes the queue entry in one transaction so conflicts never falsely conclude a pending request.
 - Session status changes atomically append immutable attendance events via a database trigger; the record page displays these separately from clinical evolution to avoid automatic clinical assessments.
+- Student links grant access only with an active terapeuta role (`can_see_student`, students SELECT policy).
+- Operator temp passwords: never-signed-in owners only; others get a recovery e-mail.
+- `package_hours` is staff-only by DB trigger.

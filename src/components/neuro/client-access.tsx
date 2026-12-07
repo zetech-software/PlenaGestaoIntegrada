@@ -11,15 +11,23 @@ export function ClientAccess({ tenant }: { tenant: Tenant }) {
   const reset = useServerFn(resetTenantOwnerPassword);
   const [result, setResult] = useState<{ email: string; password: string } | null>(null);
   const [error, setError] = useState("");
+  const [mailedTo, setMailedTo] = useState("");
   const [copied, setCopied] = useState(false);
   const mutation = useMutation({
     mutationFn: () => reset({ data: { tenantId: tenant.id } }),
     onSuccess: (r) => {
+      if (r.emailSent) {
+        setError("");
+        setResult(null);
+        setMailedTo(r.email ?? tenant.ownerEmail);
+        return;
+      }
       if (r.error || !r.password) {
         setError(r.error ?? "Não foi possível gerar a senha.");
         return;
       }
       setError("");
+      setMailedTo("");
       setResult({ email: r.email ?? tenant.ownerEmail, password: r.password });
     },
     onError: () => setError("Não foi possível gerar a senha."),
@@ -38,12 +46,13 @@ export function ClientAccess({ tenant }: { tenant: Tenant }) {
   return (
     <div className="demo-note" aria-label="Acesso do cliente">
       <p className="mb-2">
-        Gere uma senha temporária para <strong>{tenant.ownerEmail}</strong> e envie por WhatsApp.
-        Gerar de novo troca a senha anterior.
+        Primeiro acesso: gere uma senha temporária para <strong>{tenant.ownerEmail}</strong> e
+        envie por WhatsApp. Se o responsável já entrou no sistema, a senha dele não é alterada: ele
+        recebe no próprio e-mail o link para criar uma nova.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
-          <KeyRound size={15} /> {mutation.isPending ? "Gerando..." : "Gerar senha temporária"}
+          <KeyRound size={15} /> {mutation.isPending ? "Gerando..." : "Gerar acesso"}
         </Button>
         {result ? (
           <>
@@ -70,6 +79,12 @@ export function ClientAccess({ tenant }: { tenant: Tenant }) {
         <p className="mt-2" role="status">
           Senha temporária: <strong data-testid="temp-password">{result.password}</strong>
           {hasPhone ? "" : " · Cadastre o telefone do cliente para enviar por WhatsApp."}
+        </p>
+      ) : null}
+      {mailedTo ? (
+        <p className="mt-2" role="status">
+          Esta conta já está em uso. Enviamos para <strong>{mailedTo}</strong> o link para criar uma
+          nova senha; a senha atual continua valendo até ele concluir a troca.
         </p>
       ) : null}
       {error ? (

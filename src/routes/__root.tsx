@@ -24,6 +24,7 @@ import { FinanceProvider } from "@/hooks/use-finance";
 import { TenantsProvider } from "@/hooks/use-tenants";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { LoginScreen } from "@/components/neuro/login-screen";
+import { NewPasswordScreen } from "@/components/neuro/new-password-screen";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
 
@@ -181,8 +182,9 @@ function RootComponent() {
 }
 
 function AuthGate({ children }: { children: ReactNode }) {
-  const { session, ready } = useAuth();
+  const { session, ready, recovering, finishRecovery } = useAuth();
   if (!ready) return <div className="login-shell" aria-busy="true" />;
   if (!session) return <LoginScreen />;
+  if (recovering) return <NewPasswordScreen onDone={finishRecovery} />;
   return <div key={session.user.id} className="contents">{children}</div>;
 }

@@ -12,6 +12,10 @@
 - [x] Conferir convites: apenas operador autorizado cria ambientes novos e convida o responsável
 - [x] Substituir links compartilháveis dos arquivos clínicos por abertura autenticada; testes cobrem nova verificação após revogação
 
+- [x] Remoção de perfil encerra na hora o acesso aos alunos vinculados (regra no banco)
+- [x] Senha temporária só no primeiro acesso; conta em uso recebe a troca no próprio e-mail
+- [x] Horas contratadas do pacote só mudam pela administração/clínica (regra no banco e na tela)
+
 ## Assistente de WhatsApp para leads
 - [x] Definir escopo dos orçamentos: atendimentos da clínica, não planos da Plena
 - [x] Autorizar integração própria por clínica, sem número compartilhado
