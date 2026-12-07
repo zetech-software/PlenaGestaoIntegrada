@@ -30,6 +30,7 @@ import { Route as ConfiguracoesWhatsappRouteImport } from './routes/configuracoe
 import { Route as IntervencoesIndexRouteImport } from './routes/intervencoes.index'
 import { Route as IntervencoesIdRouteImport } from './routes/intervencoes.$id'
 import { Route as IntervencoesNovoRouteImport } from './routes/intervencoes.novo'
+import { Route as PlataformaAcessosRouteImport } from './routes/plataforma_.acessos'
 import { Route as AlunosIdAnamneseRouteImport } from './routes/alunos.$id_.anamnese'
 import { Route as AlunosIdProntuarioRouteImport } from './routes/alunos.$id_.prontuario'
 import { Route as AlunosIdRelatorioRouteImport } from './routes/alunos.$id_.relatorio'
@@ -140,6 +141,11 @@ const IntervencoesNovoRoute = IntervencoesNovoRouteImport.update({
   path: '/novo',
   getParentRoute: () => IntervencoesRoute,
 } as any)
+const PlataformaAcessosRoute = PlataformaAcessosRouteImport.update({
+  id: '/plataforma_/acessos',
+  path: '/plataforma/acessos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AlunosIdAnamneseRoute = AlunosIdAnamneseRouteImport.update({
   id: '/$id_/anamnese',
   path: '/$id/anamnese',
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/configuracoes/whatsapp': typeof ConfiguracoesWhatsappRoute
   '/intervencoes/$id': typeof IntervencoesIdRoute
   '/intervencoes/novo': typeof IntervencoesNovoRoute
+  '/plataforma/acessos': typeof PlataformaAcessosRoute
   '/alunos/': typeof AlunosIndexRoute
   '/configuracoes/': typeof ConfiguracoesIndexRoute
   '/intervencoes/': typeof IntervencoesIndexRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/configuracoes/whatsapp': typeof ConfiguracoesWhatsappRoute
   '/intervencoes/$id': typeof IntervencoesIdRoute
   '/intervencoes/novo': typeof IntervencoesNovoRoute
+  '/plataforma/acessos': typeof PlataformaAcessosRoute
   '/alunos': typeof AlunosIndexRoute
   '/configuracoes': typeof ConfiguracoesIndexRoute
   '/intervencoes': typeof IntervencoesIndexRoute
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/configuracoes/whatsapp': typeof ConfiguracoesWhatsappRoute
   '/intervencoes/$id': typeof IntervencoesIdRoute
   '/intervencoes/novo': typeof IntervencoesNovoRoute
+  '/plataforma_/acessos': typeof PlataformaAcessosRoute
   '/alunos/': typeof AlunosIndexRoute
   '/configuracoes/': typeof ConfiguracoesIndexRoute
   '/intervencoes/': typeof IntervencoesIndexRoute
@@ -262,6 +271,7 @@ export interface FileRouteTypes {
     | '/configuracoes/whatsapp'
     | '/intervencoes/$id'
     | '/intervencoes/novo'
+    | '/plataforma/acessos'
     | '/alunos/'
     | '/configuracoes/'
     | '/intervencoes/'
@@ -286,6 +296,7 @@ export interface FileRouteTypes {
     | '/configuracoes/whatsapp'
     | '/intervencoes/$id'
     | '/intervencoes/novo'
+    | '/plataforma/acessos'
     | '/alunos'
     | '/configuracoes'
     | '/intervencoes'
@@ -313,6 +324,7 @@ export interface FileRouteTypes {
     | '/configuracoes/whatsapp'
     | '/intervencoes/$id'
     | '/intervencoes/novo'
+    | '/plataforma_/acessos'
     | '/alunos/'
     | '/configuracoes/'
     | '/intervencoes/'
@@ -334,6 +346,7 @@ export interface RootRouteChildren {
   ProntuariosRoute: typeof ProntuariosRoute
   RelatoriosRoute: typeof RelatoriosRoute
   UsuariosRoute: typeof UsuariosRoute
+  PlataformaAcessosRoute: typeof PlataformaAcessosRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
@@ -486,6 +499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IntervencoesNovoRouteImport
       parentRoute: typeof IntervencoesRoute
     }
+    '/plataforma_/acessos': {
+      id: '/plataforma_/acessos'
+      path: '/plataforma/acessos'
+      fullPath: '/plataforma/acessos'
+      preLoaderRoute: typeof PlataformaAcessosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/alunos/$id_/anamnese': {
       id: '/alunos/$id_/anamnese'
       path: '/$id/anamnese'
@@ -584,6 +604,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProntuariosRoute: ProntuariosRoute,
   RelatoriosRoute: RelatoriosRoute,
   UsuariosRoute: UsuariosRoute,
+  PlataformaAcessosRoute: PlataformaAcessosRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport

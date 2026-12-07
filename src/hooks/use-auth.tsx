@@ -4,6 +4,7 @@ import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { recordAccess } from "@/services/access-report";
 import { primaryRole, type AppRole } from "@/services/permissions";
 interface Ctx {
   session: Session | null;
@@ -58,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!userId) return;
     setReady(false);
+    void recordAccess(false);
     void reloadAccess().then(() => setReady(true));
   }, [userId, reloadAccess]);
   return (

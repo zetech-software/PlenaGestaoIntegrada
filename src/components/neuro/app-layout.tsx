@@ -18,6 +18,7 @@ import {
   ScrollText,
   Wallet,
   Building2,
+  Activity,
 } from "lucide-react";
 import { areaForPath, canAccess, roleLabels } from "@/services/permissions";
 import { useAuth } from "@/hooks/use-auth";
@@ -53,7 +54,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const isReports = pathname.startsWith("/relatorios");
   const isAudit = pathname.startsWith("/auditoria");
   const isFinance = pathname.startsWith("/financeiro");
-  const isPlatform = pathname.startsWith("/plataforma");
+  const isAccess = pathname.startsWith("/plataforma/acessos");
+  const isPlatform = pathname.startsWith("/plataforma") && !isAccess;
   const isDashboard =
     !isStudents &&
     !isAgenda &&
@@ -161,6 +163,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             {canAccess(role, "plataforma") ? (
               <Link
                 to="/plataforma"
+                activeOptions={{ exact: true }}
                 className={`nav-item ${isPlatform ? "active" : ""}`}
                 title="Plataforma"
                 aria-current={isPlatform ? "page" : undefined}
@@ -168,6 +171,18 @@ export function AppLayout({ children }: { children: ReactNode }) {
               >
                 <Building2 />
                 <span className="nav-text">Clientes</span>
+              </Link>
+            ) : null}
+            {canAccess(role, "plataforma") ? (
+              <Link
+                to="/plataforma/acessos"
+                className={`nav-item ${isAccess ? "active" : ""}`}
+                title="Acessos"
+                aria-current={isAccess ? "page" : undefined}
+                onClick={() => setMobileOpen(false)}
+              >
+                <Activity />
+                <span className="nav-text">Acessos</span>
               </Link>
             ) : null}
             {canAccess(role, "financeiro") ? (

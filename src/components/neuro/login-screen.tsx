@@ -3,6 +3,7 @@ import { Sprout } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
+import { recordAccess } from "@/services/access-report";
 export function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,6 +36,7 @@ export function LoginScreen() {
             });
             setBusy(false);
             if (err) setError("E-mail ou senha incorretos.");
+            else void recordAccess(true);
           }}
         >
           <div className="form-field">

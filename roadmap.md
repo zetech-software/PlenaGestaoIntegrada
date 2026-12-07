@@ -1,5 +1,10 @@
 # Primeira entrega
 
+## Acompanhamento de acessos
+- [x] Registrar cada login e a presença diária de cada pessoa
+- [x] Tela Acessos na Plataforma: logins no total, em 30 dias e hoje; quem entrou no dia
+- [x] Tela restrita ao operador da Plataforma (confirmado pelo usuário)
+
 ## Fase 2 — Produtividade e rotina clínica
 - [x] Check-in de presença e falta com saldo recalculado e ocorrência permanente no prontuário
 - [x] Testar presença, falta, repetição e correção sem descontos duplicados; 186 testes e fluxo real no navegador

@@ -14,6 +14,49 @@ export type Database = {
   }
   public: {
     Tables: {
+      access_events: {
+        Row: {
+          at: string
+          day: string
+          id: string
+          kind: string
+          tenant_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          at?: string
+          day?: string
+          id?: string
+          kind: string
+          tenant_id?: string | null
+          user_id: string
+        }
+        Update: {
+          at?: string
+          day?: string
+          id?: string
+          kind?: string
+          tenant_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "access_events_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "access_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       anamneses: {
         Row: {
           created_at: string
@@ -1209,6 +1252,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      access_report: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          last_login_at: string
+          last_seen_on: string
+          logins_30d: number
+          logins_today: number
+          logins_total: number
+          roles: string[]
+          seen_today: boolean
+          tenant_id: string
+          tenant_name: string
+          user_id: string
+        }[]
+      }
       can_access_student_file: { Args: { _path: string }; Returns: boolean }
       can_see_student: { Args: { _student_id: string }; Returns: boolean }
       check_in_session: {
@@ -1269,6 +1329,7 @@ export type Database = {
           id: string
         }[]
       }
+      record_access: { Args: { _login: boolean }; Returns: undefined }
       schedule_waitlist_entry: {
         Args: { _entry_id: string; _sessions: Json }
         Returns: {

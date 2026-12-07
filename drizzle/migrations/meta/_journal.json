@@ -183,6 +183,20 @@
       "when": 1796659247855,
       "tag": "0025_revoke_access_with_role_and_guard_package_hours",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796659511355,
+      "tag": "0026_access_tracking",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796659604877,
+      "tag": "0027_access_report_operator_only",
+      "breakpoints": true
     }
   ]
 }
