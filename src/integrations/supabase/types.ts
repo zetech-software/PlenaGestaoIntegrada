@@ -1275,6 +1275,10 @@ export type Database = {
         Args: { _note?: string; _session_id: string; _status: string }
         Returns: undefined
       }
+      create_intervention_plan: {
+        Args: { _goals: Json; _plan: Json }
+        Returns: string
+      }
       create_session_series: {
         Args: { _sessions: Json }
         Returns: {

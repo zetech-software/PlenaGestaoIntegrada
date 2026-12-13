@@ -1,5 +1,12 @@
 # Primeira entrega
 
+## Fechamento do núcleo — persistência (dez/2026)
+- [x] Planos de intervenção (PEI/PTI) e metas gravados permanentemente, plano e metas em uma única gravação
+- [x] Financeiro dos pacientes gravado permanentemente; só cobrança em aberto pode ser baixada ou cancelada
+- [x] Conferido no navegador (Clínica Piloto, administrador de teste): plano, meta e progresso, cobrança e baixa permanecem após recarregar; banco recusa alterar cobrança paga; 202 testes
+- [ ] Conferir planos como terapeuta vinculado e financeiro em uma segunda clínica (regras de acesso já existentes, não reexecutadas nesta entrega)
+- [ ] Histórico de relatórios emitidos por aluno
+
 ## Acompanhamento de acessos
 - [x] Registrar cada login e a presença diária de cada pessoa
 - [x] Tela Acessos na Plataforma: logins no total, em 30 dias e hoje; quem entrou no dia
@@ -104,7 +111,7 @@
 - [x] Isolamento por clínica no banco (tenant) e criação do cliente com convite — ver `docs/fase-4-multi-clinica.md`
 - [ ] Contrato, termos de uso e regra de suporte (LGPD)
 
-Planos de intervenção, financeiro clínico e lista de espera ainda usam serviços em memória; dados de alunos, agenda, prontuários, consentimentos e auditoria persistem em Cloud.
+Alunos, agenda, prontuários, planos de intervenção, financeiro dos pacientes, lista de espera, consentimentos e auditoria persistem em Cloud.
 
 ## Plataforma (nov/2026)
 - [x] Relatório receita/custo/margem por plano no Dashboard

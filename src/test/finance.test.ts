@@ -93,7 +93,7 @@ describe("cobranças", () => {
     expect(canAccess(null, "financeiro")).toBe(false);
   });
   it("relatório financeiro lista o período e soma por situação, sem cancelados", () => {
-    const report = financeReport(demoCharges, demoStudents, november);
+    const report = financeReport(demoCharges, demoStudents, november, "2026-11-20");
     expect(report.rows.map((r) => r.charge.id)).toEqual(["f5", "f1", "f2", "f3", "f4"]);
     expect(report.rows.find((r) => r.charge.id === "f3")?.studentName).toBe("Gabriel Ribeiro");
     expect(report.totals).toEqual({ open: 48000, overdue: 90000, paid: 138000 });

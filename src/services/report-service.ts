@@ -129,14 +129,19 @@ export interface FinanceReportRow {
   status: ChargeDisplayStatus;
 }
 /** Cobranças com vencimento no período, com os totais por situação (canceladas ficam de fora dos totais). */
-export function financeReport(charges: Charge[], students: Student[], period: Period) {
+export function financeReport(
+  charges: Charge[],
+  students: Student[],
+  period: Period,
+  today?: string,
+) {
   const rows: FinanceReportRow[] = charges
     .filter((c) => inPeriod(c.dueDate, period))
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.id.localeCompare(b.id))
     .map((charge) => ({
       charge,
       studentName: students.find((s) => s.id === charge.studentId)?.name ?? "—",
-      status: displayStatus(charge),
+      status: displayStatus(charge, today),
     }));
   const total = (status: ChargeDisplayStatus) =>
     rows.filter((r) => r.status === status).reduce((sum, r) => sum + r.charge.amountCents, 0);

@@ -13,7 +13,7 @@ import {
 import { useAudit } from "@/hooks/use-audit";
 import { useFinance } from "@/hooks/use-finance";
 import { useStudents } from "@/hooks/use-students";
-import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
 import {
   displayStatus,
   filterCharges,
@@ -55,8 +55,20 @@ const tone: Record<ChargeDisplayStatus, string> = {
   Pago: "",
   Cancelado: "muted",
 };
-const monthStart = `${demoDate.slice(0, 8)}01`;
-const monthEnd = `${demoDate.slice(0, 8)}31`;
+const monthNames = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
 
 function FinancePage() {
   const { students } = useStudents();
@@ -70,7 +82,9 @@ function FinancePage() {
   const [dueDate, setDueDate] = useState("");
   const [error, setError] = useState("");
   const nameOf = (id: string) => students.find((s) => s.id === id)?.name ?? "—";
-  const summary = summarize(charges, { from: monthStart, to: monthEnd });
+  const month = clinicalToday().slice(0, 8);
+  const monthName = monthNames[Number(month.slice(5, 7)) - 1] ?? "este mês";
+  const summary = summarize(charges, { from: `${month}01`, to: `${month}31` });
   const rows = filterCharges(charges, filter);
 
   async function run(action: () => Promise<unknown>) {
@@ -131,7 +145,7 @@ function FinancePage() {
             <span>Recebido no mês</span>
           </div>
           <div className="stat-value text-2xl">{isLoading ? "—" : formatBRL(summary.received)}</div>
-          <div className="stat-foot">Baixas de novembro</div>
+          <div className="stat-foot">Baixas de {monthName}</div>
         </article>
       </div>
       <form className="form-section agenda-form" onSubmit={(e) => void onCreate(e)}>

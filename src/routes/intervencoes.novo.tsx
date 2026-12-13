@@ -15,7 +15,7 @@ import { useStudents } from "@/hooks/use-students";
 import { useAudit } from "@/hooks/use-audit";
 import { usePlans } from "@/hooks/use-plans";
 import { MAX_GOALS } from "@/services/plan-service";
-import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
 import {
   planKinds,
   planKindLabels,
@@ -56,7 +56,7 @@ function NewPlan() {
   const [status, setStatus] = useState<PlanStatus>("Ativo");
   const [specialty, setSpecialty] = useState<Specialty>("Neuropsicopedagogia");
   const [title, setTitle] = useState("");
-  const [startDate, setStartDate] = useState(demoDate);
+  const [startDate, setStartDate] = useState(clinicalToday);
   const [reviewDate, setReviewDate] = useState("");
   const [summary, setSummary] = useState("");
   const [goals, setGoals] = useState<GoalDraft[]>([emptyGoal()]);

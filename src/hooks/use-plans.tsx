@@ -1,8 +1,8 @@
-import { pilotFixtureStudentId } from "@/services/pilot-fixture-links";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { DemoPlanService, clampProgress } from "@/services/plan-service";
-import { demoPlans } from "@/data/demo-plans";
+import { useContext, useState, type ReactNode } from "react";
+import { createStableContext } from "@/lib/stable-context";
+import { CloudPlanService } from "@/services/plan-cloud";
+import { clampProgress } from "@/services/plan-service";
 import { useStudents } from "@/hooks/use-students";
 import type { InterventionPlan, PlanDraft, PlanService, PlanStatus } from "@/types/plan";
 interface Ctx {
@@ -13,15 +13,10 @@ interface Ctx {
   setStatus: (id: string, status: PlanStatus) => Promise<void>;
   setGoalProgress: (planId: string, goalId: string, progress: number) => Promise<void>;
 }
-const PlanContext = createContext<Ctx | null>(null);
+const PlanContext = createStableContext<Ctx>("Plans");
 const plansKey = ["plans"] as const;
 export function PlansProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<PlanService>(
-    () =>
-      new DemoPlanService(
-        demoPlans.map((row) => ({ ...row, studentId: pilotFixtureStudentId(row.studentId) })),
-      ),
-  );
+  const [service] = useState<PlanService>(() => new CloudPlanService());
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: plansKey, queryFn: () => service.list() });
   const { students, isLoading: studentsLoading } = useStudents();

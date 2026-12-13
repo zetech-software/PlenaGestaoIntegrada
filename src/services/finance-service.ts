@@ -1,4 +1,5 @@
 import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
 import type {
   Charge,
   ChargeDisplayStatus,
@@ -37,13 +38,13 @@ export function validateCharge(draft: ChargeDraft) {
   if (!draft.dueDate) return "Informe o vencimento.";
   return null;
 }
-export function displayStatus(charge: Charge, today = demoDate): ChargeDisplayStatus {
+export function displayStatus(charge: Charge, today = clinicalToday()): ChargeDisplayStatus {
   return charge.status === "Em aberto" && charge.dueDate < today ? "Atrasado" : charge.status;
 }
 export function filterCharges(
   charges: Charge[],
   status: ChargeDisplayStatus | "Todas",
-  today = demoDate,
+  today = clinicalToday(),
 ) {
   return charges
     .filter((c) => status === "Todas" || displayStatus(c, today) === status)
@@ -60,7 +61,7 @@ export interface FinanceSummary {
 export function summarize(
   charges: Charge[],
   period: { from: string; to: string },
-  today = demoDate,
+  today = clinicalToday(),
 ): FinanceSummary {
   const sum = (list: Charge[]) => list.reduce((total, c) => total + c.amountCents, 0);
   return {
@@ -77,7 +78,7 @@ export function summarize(
     ),
   };
 }
-// Troque por um adaptador Supabase que implemente FinanceService quando o banco existir.
+// Versão em memória para testes; o app usa CloudFinanceService.
 // Este módulo não processa pagamentos: só registra cobranças e baixas feitas por fora.
 export class DemoFinanceService implements FinanceService {
   private items: Charge[];

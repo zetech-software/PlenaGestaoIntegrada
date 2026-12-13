@@ -1,4 +1,4 @@
-import { demoDate } from "@/data/demo-students";
+import { clinicalToday } from "@/services/clinical-date";
 import { MIN_TEXT } from "@/services/record-service";
 import type { InterventionPlan, PlanDraft, PlanKind, PlanService, PlanStatus } from "@/types/plan";
 import type { Student } from "@/types/student";
@@ -31,8 +31,8 @@ export function planProgress(plan: Pick<InterventionPlan, "goals">) {
 export function clampProgress(value: number) {
   return Number.isFinite(value) ? Math.min(100, Math.max(0, Math.round(value))) : 0;
 }
-/** Plano ativo com data de revisão já vencida na data da demonstração. */
-export function isReviewOverdue(plan: InterventionPlan, today = demoDate) {
+/** Plano ativo com data de revisão já vencida. */
+export function isReviewOverdue(plan: InterventionPlan, today = clinicalToday()) {
   return plan.status === "Ativo" && plan.reviewDate < today;
 }
 export function filterPlans(
@@ -44,7 +44,7 @@ export function filterPlans(
     (p) => (kind === "Todos" || p.kind === kind) && (status === "Todos" || p.status === status),
   );
 }
-// Troque por um adaptador Supabase/REST que implemente PlanService quando o banco existir.
+// Versão em memória para testes; o app usa CloudPlanService.
 export class DemoPlanService implements PlanService {
   private plans: InterventionPlan[];
   private seq = 0;

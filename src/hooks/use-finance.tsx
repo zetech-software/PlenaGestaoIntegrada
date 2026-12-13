@@ -1,8 +1,7 @@
-import { pilotFixtureStudentId } from "@/services/pilot-fixture-links";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { DemoFinanceService } from "@/services/finance-service";
-import { demoCharges } from "@/data/demo-charges";
+import { useContext, useState, type ReactNode } from "react";
+import { createStableContext } from "@/lib/stable-context";
+import { CloudFinanceService } from "@/services/finance-cloud";
 import { useAuth } from "@/hooks/use-auth";
 import { useStudents } from "@/hooks/use-students";
 import { canAccess } from "@/services/permissions";
@@ -15,15 +14,10 @@ interface Ctx {
   markPaid: (id: string, method: PaymentMethod) => Promise<void>;
   cancel: (id: string) => Promise<void>;
 }
-const FinanceContext = createContext<Ctx | null>(null);
+const FinanceContext = createStableContext<Ctx>("Finance");
 const financeKey = ["charges"] as const;
 export function FinanceProvider({ children }: { children: ReactNode }) {
-  const [service] = useState<FinanceService>(
-    () =>
-      new DemoFinanceService(
-        demoCharges.map((row) => ({ ...row, studentId: pilotFixtureStudentId(row.studentId) })),
-      ),
-  );
+  const [service] = useState<FinanceService>(() => new CloudFinanceService());
   const queryClient = useQueryClient();
   const { role } = useAuth();
   // Terapeuta não vê financeiro: nem a consulta é feita.
