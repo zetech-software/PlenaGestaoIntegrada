@@ -10,14 +10,23 @@ describe("acesso do responsável pelo operador", () => {
   it("conta em uso recebe a troca no próprio e-mail, sem alterar a senha", () => {
     expect(accessDelivery("2026-12-01T10:00:00Z")).toBe("email");
   });
-  it("o link do e-mail só retorna para endereços da Plena", () => {
-    const fallback = "https://plenagestaointegrada.lovable.app";
-    expect(recoveryRedirect("https://id-preview--x.lovable.app", fallback)).toBe(
+  it("o link do e-mail sempre retorna ao endereço oficial, independentemente da origem", () => {
+    const origins = [
+      "https://outro-projeto.lovable.app",
       "https://id-preview--x.lovable.app",
-    );
-    expect(recoveryRedirect("https://evil.example", fallback)).toBe(fallback);
-    expect(recoveryRedirect("http://plenagestaointegrada.lovable.app", fallback)).toBe(fallback);
-    expect(recoveryRedirect(null, fallback)).toBe(fallback);
+      "https://evil.example",
+      "https://plenagestaointegrada.lovable.app.evil.example",
+      "https://plenagestaointegrada.lovable.app:8443",
+      "http://plenagestaointegrada.lovable.app",
+      "https://plenagestaointegrada.lovable.app",
+    ];
+    for (const origin of origins) {
+      // Reproduz argumentos extras de uma chamada direta: nenhum deles é usado.
+      expect(Reflect.apply(recoveryRedirect, undefined, [origin, "https://evil.example"])).toBe(
+        "https://plenagestaointegrada.lovable.app",
+      );
+    }
+    expect(recoveryRedirect()).toBe("https://plenagestaointegrada.lovable.app");
   });
 });
 

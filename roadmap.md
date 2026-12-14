@@ -52,6 +52,8 @@
 - [ ] Lembretes automáticos: aguardam autorização e configuração Meta por clínica
 
 ## Alertas de segurança selecionados
+- [x] Recuperação de senha usa somente o endereço oficial da Plena, sem confiar na origem da solicitação
+- [ ] Bloqueio por pagamento pendente: aguarda autorização sobre bloqueio imediato ou após o período já pago, para não interromper atendimentos sem confirmação
 - [x] Conferir convites: apenas operador autorizado cria ambientes novos e convida o responsável
 - [x] Substituir links compartilháveis dos arquivos clínicos por abertura autenticada; testes cobrem nova verificação após revogação
 

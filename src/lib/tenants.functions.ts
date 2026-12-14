@@ -3,7 +3,6 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { validateTenant } from "@/services/tenant-service";
 import { accessDelivery, recoveryRedirect } from "@/services/access-share";
 
-const PUBLISHED_URL = "https://plenagestaointegrada.lovable.app";
 import type { TenantDraft, TenantKind } from "@/types/tenant";
 
 export interface ProvisionResult {
@@ -160,8 +159,7 @@ export const resetTenantOwnerPassword = createServerFn({ method: "POST" })
     if (accountError || !account?.user) return { error: "Não foi possível consultar a conta." };
     const ownerEmail = account.user.email ?? owner.email ?? tenant.owner_email;
     if (accessDelivery(account.user.last_sign_in_at) === "email") {
-      const { getRequest } = await import("@tanstack/react-start/server");
-      const redirectTo = recoveryRedirect(getRequest()?.headers.get("origin"), PUBLISHED_URL);
+      const redirectTo = recoveryRedirect();
       const { error: mailError } = await supabaseAdmin.auth.resetPasswordForEmail(ownerEmail, {
         redirectTo,
       });

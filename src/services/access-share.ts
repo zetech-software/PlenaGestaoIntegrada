@@ -38,15 +38,7 @@ export function accessDelivery(lastSignInAt: string | null | undefined): "tempor
   return lastSignInAt ? "email" : "temporary";
 }
 
-/** Só aceita endereços próprios da Plena para o retorno do e-mail de troca de senha. */
-export function recoveryRedirect(origin: string | null | undefined, fallback: string): string {
-  try {
-    const url = new URL(origin ?? "");
-    const host = url.hostname;
-    const ok =
-      url.protocol === "https:" && (host.endsWith(".lovable.app") || host === new URL(fallback).hostname);
-    return ok ? url.origin : fallback;
-  } catch {
-    return fallback;
-  }
+/** Destino fixo: nenhum cabeçalho ou endereço enviado pelo solicitante participa do link. */
+export function recoveryRedirect(): string {
+  return "https://plenagestaointegrada.lovable.app";
 }
