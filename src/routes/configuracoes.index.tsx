@@ -28,22 +28,32 @@ const fields: { key: keyof ClinicInfo; label: string; type?: string }[] = [
 ];
 
 function ClinicPage() {
-  const { clinic, save } = useClinic();
+  const { clinic, save, isLoading, isSaving, error, reload } = useClinic();
   const [form, setForm] = useState(clinic);
   const [msg, setMsg] = useState("");
   useEffect(() => setForm(clinic), [clinic]);
+  if (isLoading) return <p role="status">Carregando dados da clínica...</p>;
+  if (error) return <div role="alert" className="space-y-3"><p>{error.message}</p>
+    <Button onClick={() => void reload()}>Tentar novamente</Button></div>;
   return (
     <form
       className="max-w-2xl space-y-4 rounded-2xl border bg-card p-6"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
+        if (isSaving) return;
         if (form.name.trim().length < 2) return setMsg("Informe o nome da clínica.");
-        save(form);
-        setMsg("Dados da clínica salvos.");
+        setMsg("");
+        try {
+          await save(form);
+          setMsg("Dados da clínica salvos. Disponíveis em qualquer dispositivo.");
+        } catch (problem) {
+          setMsg(problem instanceof Error ? problem.message : "Não foi possível salvar os dados da clínica.");
+        }
       }}
     >
       <h2 className="text-lg font-semibold text-foreground">Cadastro da clínica</h2>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <p className="text-sm text-muted-foreground">Os dados fiscais são compartilhados pela clínica e usados nos recibos. Se você já os preenchia neste navegador, cadastre-os uma vez aqui para salvá-los em todos os dispositivos.</p>
+      <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
         {fields.map((f) => (
           <label key={f.key} className="block text-sm font-medium text-foreground">
             {f.label}
@@ -55,9 +65,9 @@ function ClinicPage() {
             />
           </label>
         ))}
-      </div>
-      {msg && <p className="text-sm text-muted-foreground">{msg}</p>}
-      <Button type="submit">Salvar dados</Button>
+      </fieldset>
+      {msg && <p role="status" className="text-sm text-muted-foreground">{msg}</p>}
+      <Button type="submit" disabled={isSaving}>{isSaving ? "Salvando..." : "Salvar dados"}</Button>
     </form>
   );
 }

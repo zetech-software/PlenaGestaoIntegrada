@@ -211,6 +211,13 @@
       "when": 1797206158823,
       "tag": "0029_clinical_templates_by_specialty",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797213104629,
+      "tag": "0030_persist_clinic_fiscal_settings",
+      "breakpoints": true
     }
   ]
 }

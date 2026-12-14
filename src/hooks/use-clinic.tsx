@@ -1,46 +1,24 @@
-import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/hooks/use-auth";
+import { CloudClinicService, emptyClinic, type ClinicInfo } from "@/services/clinic-cloud";
+export { emptyClinic, type ClinicInfo } from "@/services/clinic-cloud";
+const service = new CloudClinicService();
 
-const KEY = "plena-clinic";
-const EVENT = "plena-clinic-change";
-
-export interface ClinicInfo {
-  name: string;
-  document: string;
-  phone: string;
-  email: string;
-  address: string;
-  city: string;
-  responsible: string;
-}
-export const emptyClinic: ClinicInfo = {
-  name: "",
-  document: "",
-  phone: "",
-  email: "",
-  address: "",
-  city: "",
-  responsible: "",
-};
-
-/** Dados cadastrais da clínica, guardados neste navegador. */
+/** Todos os consumidores compartilham o cadastro persistente, com cache separado por conta. */
 export function useClinic() {
-  const [clinic, setClinic] = useState<ClinicInfo>(emptyClinic);
-  useEffect(() => {
-    const read = () => {
-      try {
-        const raw = window.localStorage.getItem(KEY);
-        setClinic(raw ? { ...emptyClinic, ...JSON.parse(raw) } : emptyClinic);
-      } catch {
-        setClinic(emptyClinic);
-      }
-    };
-    read();
-    window.addEventListener(EVENT, read);
-    return () => window.removeEventListener(EVENT, read);
-  }, []);
-  const save = (value: ClinicInfo) => {
-    window.localStorage.setItem(KEY, JSON.stringify(value));
-    window.dispatchEvent(new Event(EVENT));
-  };
-  return { clinic, save };
+  const { session, ready, role } = useAuth();
+  const queryClient = useQueryClient();
+  const key = ["clinic-settings", session?.user.id] as const;
+  const enabled = ready && !!session && !!role && role !== "plataforma";
+  const query = useQuery({ queryKey: key, queryFn: () => service.load(), enabled });
+  const mutation = useMutation({
+    mutationFn: (value: ClinicInfo) => service.save(value),
+    onSuccess: async (clinic) => {
+      queryClient.setQueryData(key, clinic);
+      await queryClient.invalidateQueries({ queryKey: key });
+    },
+  });
+  return { clinic: enabled ? query.data ?? emptyClinic : emptyClinic,
+    save: mutation.mutateAsync, isSaving: mutation.isPending,
+    isLoading: enabled && query.isPending, error: query.error, reload: query.refetch };
 }

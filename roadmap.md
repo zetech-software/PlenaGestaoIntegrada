@@ -5,7 +5,8 @@
 - [x] Financeiro: lembrete de cobrança e aviso de recebimento por WhatsApp com um clique
 - [x] Conferido no navegador (Clínica Piloto, administrador de teste): lista, recibo, cobrança em aberto sem recibo, celular; 215 testes
 - [ ] Abrir o WhatsApp com a mensagem pronta em um aluno com telefone válido (os fictícios da Piloto não têm)
-- [ ] Guardar o cadastro da clínica no Cloud (hoje fica só no navegador; o recibo usa esses dados)
+- [x] Guardar o cadastro fiscal da clínica no Cloud e usar os mesmos dados nos recibos em qualquer dispositivo
+- [x] Conferido como perfil Clínica: gravação, recarga, recibo em duas sessões independentes e tela no celular; segunda clínica não lê nem altera dados da primeira; 222 testes passaram; dados fictícios de teste removidos
 - [ ] CPF do responsável no cadastro do aluno, para constar no recibo
 - [ ] Assistente Meta: aguarda a configuração do cadastro incorporado (config_id) na aplicação da Plena
 

@@ -261,6 +261,51 @@ export type Database = {
           },
         ]
       }
+      clinic_settings: {
+        Row: {
+          address: string
+          city: string
+          document: string
+          email: string
+          name: string
+          phone: string
+          responsible: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          city?: string
+          document?: string
+          email?: string
+          name?: string
+          phone?: string
+          responsible?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          city?: string
+          document?: string
+          email?: string
+          name?: string
+          phone?: string
+          responsible?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinic_settings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinical_templates: {
         Row: {
           fields: NonNullable<Json>
