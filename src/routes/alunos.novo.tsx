@@ -13,6 +13,8 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { useStudents } from "@/hooks/use-students";
 import { clinicalToday } from "@/services/clinical-date";
+import { MaskedInput } from "@/components/ui/masked-input";
+import { cpfDigits, validateGuardianCpf } from "@/services/cpf";
 import { DemoFooter } from "@/components/neuro/student-ui";
 import type { StudentStatus } from "@/types/student";
 export const Route = createFileRoute("/alunos/novo")({
@@ -73,11 +75,19 @@ function NewStudent() {
   const [relationship, setRelationship] = useState("Mãe");
   const [submitting, setSubmitting] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [cpf, setCpf] = useState("");
+  const [cpfError, setCpfError] = useState<string | null>(null);
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const value = (name: string) => String(form.get(name) ?? "").trim();
     if (!value("name") || !value("guardian") || submitting) return;
+    const cpfProblem = validateGuardianCpf(cpf);
+    setCpfError(cpfProblem);
+    if (cpfProblem) {
+      document.getElementById("guardianCpf")?.focus();
+      return;
+    }
     setSubmitting(true);
     setFailed(false);
     try {
@@ -88,6 +98,7 @@ function NewStudent() {
         grade: value("grade"),
         guardian: value("guardian"),
         relationship,
+        guardianCpf: cpfDigits(cpf),
         phone: value("phone"),
         email: value("email"),
         notes: value("notes"),
@@ -185,6 +196,29 @@ function NewStudent() {
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+            <div className="form-field">
+              <label htmlFor="guardianCpf">CPF do responsável (opcional)</label>
+              <MaskedInput
+                id="guardianCpf"
+                mask="cpf"
+                value={cpf}
+                onValueChange={(v) => {
+                  setCpf(v);
+                  setCpfError(null);
+                }}
+                placeholder="000.000.000-00"
+                autoComplete="off"
+                aria-invalid={cpfError ? true : undefined}
+                aria-describedby="guardianCpf-help"
+              />
+              <p
+                id="guardianCpf-help"
+                role={cpfError ? "alert" : undefined}
+                className={`text-xs ${cpfError ? "text-destructive" : "text-muted-foreground"}`}
+              >
+                {cpfError ?? "Aparece no recibo de pagamento. Pode ficar em branco."}
+              </p>
             </div>
             <Field label="Telefone" name="phone" type="tel" placeholder="(11) 00000-0000" />
             <Field label="E-mail" name="email" type="email" placeholder="responsavel@example.com" />

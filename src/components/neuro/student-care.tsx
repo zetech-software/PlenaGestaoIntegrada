@@ -19,6 +19,94 @@ import { useAudit } from "@/hooks/use-audit";
 import { hasHealthAlert, validatePhoto } from "@/services/student-service";
 import { formatHours, packageBalance } from "@/services/session-service";
 import type { Student } from "@/types/student";
+import { MaskedInput } from "@/components/ui/masked-input";
+import { cpfDigits, formatCpf, validateGuardianCpf } from "@/services/cpf";
+
+/** Informa, corrige ou apaga o CPF do responsável (usado no recibo). */
+export function GuardianCpfButton({ student }: { student: Student }) {
+  const { updateStudent } = useStudents();
+  const { log } = useAudit();
+  const [open, setOpen] = useState(false);
+  const [cpf, setCpf] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  return (
+    <>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="no-print"
+        onClick={() => {
+          setCpf(student.guardianCpf ? formatCpf(student.guardianCpf) : "");
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        <Pencil /> {student.guardianCpf ? "Alterar CPF" : "Informar CPF"}
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="agenda-dialog">
+          <DialogHeader>
+            <DialogTitle>CPF do responsável</DialogTitle>
+            <DialogDescription>
+              {student.guardian || student.name} · aparece no recibo de pagamento
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="agenda-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const problem = validateGuardianCpf(cpf);
+              setError(problem);
+              if (problem || saving) return;
+              setSaving(true);
+              void updateStudent(student.id, { guardianCpf: cpfDigits(cpf) })
+                .then(() => {
+                  log("editou", "aluno", student.id, "CPF do responsável");
+                  toast.success(cpfDigits(cpf) ? "CPF salvo." : "CPF removido.");
+                  setOpen(false);
+                })
+                .catch(() => setError("Não foi possível salvar o CPF. Tente novamente."))
+                .finally(() => setSaving(false));
+            }}
+          >
+            <div className="form-field">
+              <label htmlFor="edit-guardian-cpf">CPF (opcional)</label>
+              <MaskedInput
+                id="edit-guardian-cpf"
+                mask="cpf"
+                value={cpf}
+                onValueChange={(v) => {
+                  setCpf(v);
+                  setError(null);
+                }}
+                placeholder="000.000.000-00"
+                autoComplete="off"
+                aria-invalid={error ? true : undefined}
+                aria-describedby="edit-guardian-cpf-help"
+              />
+              <p
+                id="edit-guardian-cpf-help"
+                role={error ? "alert" : undefined}
+                className={`text-xs ${error ? "text-destructive" : "text-muted-foreground"}`}
+              >
+                {error ?? "Deixe em branco para não informar."}
+              </p>
+            </div>
+            <div className="form-actions">
+              <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={saving}>
+                Salvar
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
 
 /** Troca a foto do aluno (carômetro). */
 export function PhotoButton({ student }: { student: Student }) {

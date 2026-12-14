@@ -218,6 +218,13 @@
       "when": 1797213104629,
       "tag": "0030_persist_clinic_fiscal_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797213452644,
+      "tag": "0031_student_guardian_cpf",
+      "breakpoints": true
     }
   ]
 }

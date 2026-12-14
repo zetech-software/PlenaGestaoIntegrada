@@ -946,6 +946,7 @@ export type Database = {
           food_intolerances: string
           grade: string
           guardian: string
+          guardian_cpf: string
           health_notes: string
           id: string
           name: string
@@ -973,6 +974,7 @@ export type Database = {
           food_intolerances?: string
           grade?: string
           guardian?: string
+          guardian_cpf?: string
           health_notes?: string
           id?: string
           name: string
@@ -999,6 +1001,7 @@ export type Database = {
           food_intolerances?: string
           grade?: string
           guardian?: string
+          guardian_cpf?: string
           health_notes?: string
           id?: string
           name?: string
@@ -1410,6 +1413,7 @@ export type Database = {
       }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_tenant_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_valid_cpf: { Args: { _cpf: string }; Returns: boolean }
       list_therapists: {
         Args: Record<PropertyKey, never>
         Returns: {

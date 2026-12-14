@@ -7,6 +7,8 @@ export interface Student {
   grade: string;
   guardian: string;
   relationship: string;
+  /** CPF do responsável, só números; vazio quando não informado. */
+  guardianCpf?: string | undefined;
   phone: string;
   email: string;
   status: StudentStatus;

@@ -1,5 +1,11 @@
 # Primeira entrega
 
+## Fase 4 — Portal da Família e app no celular (dez/2026)
+- [ ] CPF do responsável no cadastro do aluno (opcional, validado) e no recibo
+- [ ] Respostas de anamnese e evolução nos relatórios para pais e escola, conforme consentimento
+- [ ] App instalável na tela inicial do celular (sem modo offline)
+- [ ] Portal da Família: conta criada pela clínica (e-mail e senha); responsável vê próximos atendimentos, cobranças e recibos, relatório para a família e plano com metas (definido pelo usuário)
+
 ## Fase 3 — Comunicação e financeiro (dez/2026)
 - [x] Recibo de pagamento com valor por extenso, para imprimir ou salvar em PDF (só cobrança paga)
 - [x] Financeiro: lembrete de cobrança e aviso de recebimento por WhatsApp com um clique

@@ -1,5 +1,7 @@
 import { formatDate } from "@/services/student-service";
-import type { RecordEntry } from "@/types/record";
+import type { Anamnesis, RecordEntry } from "@/types/record";
+import type { ConsentPurpose } from "@/types/consent";
+import type { TemplateAnswer } from "@/types/template";
 import type { Student } from "@/types/student";
 
 export type HistoryAudience = "familia" | "escola";
@@ -29,7 +31,27 @@ export function mailtoLink(to: string, subject: string, body: string) {
   return `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/** Consentimento que libera as respostas dos modelos em cada versão do relatório. */
+export function answersConsentPurpose(audience: HistoryAudience): ConsentPurpose {
+  return audience === "escola" ? "escola" : "tratamento";
+}
+/** O que o profissional escolheu incluir. Sem consentimento vigente, nenhuma resposta entra. */
+export interface ReportAnswersInput {
+  consented: boolean;
+  includeAnamnesis: boolean;
+  includeEvolution: boolean;
+  anamnesis?: Anamnesis | undefined;
+}
+/** Padrão: família recebe as duas; para a escola, a anamnese só entra se o profissional marcar. */
+export function defaultAnswerChoice(audience: HistoryAudience) {
+  return { includeAnamnesis: audience === "familia", includeEvolution: true };
+}
+const filled = (answers: TemplateAnswer[] | undefined) =>
+  (answers ?? []).filter((a) => a.values.some((v) => v.trim().length > 0));
+
 export interface HistoryReportSession {
+  /** Respostas do modelo de evolução, quando incluídas. */
+  answers?: TemplateAnswer[];
   date: string;
   specialty: string;
   objectives: string;
@@ -51,6 +73,8 @@ export interface HistoryReport {
   /** Próximos passos mais recentes (até 3) — orientações para casa ou para a sala de aula. */
   recommendations: string[];
   sessions: HistoryReportSession[];
+  /** Respostas do modelo de anamnese, quando incluídas. */
+  anamnesis: { specialty: string; updatedAt: string; answers: TemplateAnswer[] } | null;
 }
 
 /**
@@ -62,7 +86,15 @@ export function buildHistoryReport(
   records: RecordEntry[],
   audience: HistoryAudience,
   range: { from?: string; to?: string } = {},
+  answers?: ReportAnswersInput,
 ): HistoryReport {
+  const allowed = answers?.consented === true;
+  const withEvolution = allowed && answers.includeEvolution;
+  const anamnesis =
+    allowed && answers.includeAnamnesis && answers.anamnesis?.studentId === student.id
+      ? answers.anamnesis
+      : undefined;
+  const anamnesisAnswers = filled(anamnesis?.templateAnswers);
   const inRange = records
     .filter((r) => r.studentId === student.id)
     .filter((r) => (!range.from || r.date >= range.from) && (!range.to || r.date <= range.to))
@@ -91,6 +123,13 @@ export function buildHistoryReport(
       evolution: r.evolution,
       nextSteps: r.nextSteps,
       ...(audience === "familia" && r.observations ? { observations: r.observations } : {}),
+      ...(withEvolution && filled(r.templateAnswers).length
+        ? { answers: filled(r.templateAnswers) }
+        : {}),
     })),
+    anamnesis:
+      anamnesis && anamnesisAnswers.length
+        ? { specialty: anamnesis.specialty, updatedAt: anamnesis.updatedAt, answers: anamnesisAnswers }
+        : null,
   };
 }

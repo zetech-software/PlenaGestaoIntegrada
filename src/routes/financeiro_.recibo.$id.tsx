@@ -8,7 +8,7 @@ import { useFinance } from "@/hooks/use-finance";
 import { useStudents } from "@/hooks/use-students";
 import { clinicalToday } from "@/services/clinical-date";
 import { formatBRL } from "@/services/finance-service";
-import { canIssueReceipt, centsInWords, receiptNumber } from "@/services/receipt-service";
+import { canIssueReceipt, centsInWords, receiptNumber, receiptPayer } from "@/services/receipt-service";
 import { formatDate } from "@/services/student-service";
 
 export const Route = createFileRoute("/financeiro_/recibo/$id")({
@@ -60,7 +60,7 @@ function ReceiptPage() {
         <p>O recibo só fica disponível para cobranças com pagamento registrado.</p>
       </main>
     );
-  const payer = student.guardian.trim() || student.name;
+  const { name: payer, cpf: payerCpf } = receiptPayer(student);
   const issuer = clinic.name.trim();
   const contact = [clinic.address, clinic.city, clinic.phone, clinic.email]
     .map((v) => v.trim())
@@ -117,6 +117,7 @@ function ReceiptPage() {
         </header>
         <p className="mt-6 leading-relaxed">
           Recebemos de <strong>{payer}</strong>
+          {payerCpf ? <>, CPF {payerCpf}</> : null}
           {payer !== student.name ? (
             <>
               , responsável por <strong>{student.name}</strong>

@@ -1,5 +1,6 @@
 import type { Json, Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { parseAnswers } from "./template-service";
+import { cpfDigits } from "./cpf";
 import type { Student, StudentPatch, StudentDraft } from "@/types/student";
 import type { Session, SessionDraft, ScheduleBlock } from "@/types/session";
 import type { Anamnesis, AnamnesisDraft, RecordEntry, RecordDraft } from "@/types/record";
@@ -13,6 +14,7 @@ export function studentFromRow(r: Tables<"students">, photo?: string): Student {
     grade: r.grade,
     guardian: r.guardian,
     relationship: r.relationship,
+    guardianCpf: r.guardian_cpf,
     phone: r.phone,
     email: r.email,
     status: r.status as Student["status"],
@@ -37,6 +39,7 @@ export function studentPatchToRow(p: StudentPatch): TablesUpdate<"students"> {
   if ("grade" in p) row.grade = p.grade;
   if ("guardian" in p) row.guardian = p.guardian;
   if ("relationship" in p) row.relationship = p.relationship;
+  if ("guardianCpf" in p) row.guardian_cpf = cpfDigits(p.guardianCpf ?? "");
   if ("phone" in p) row.phone = p.phone;
   if ("email" in p) row.email = p.email;
   if ("status" in p) row.status = p.status;

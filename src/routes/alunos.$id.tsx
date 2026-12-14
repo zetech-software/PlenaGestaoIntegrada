@@ -15,8 +15,9 @@ import { useStudents } from "@/hooks/use-students";
 import { StudentAvatar, StatusBadge, DemoFooter } from "@/components/neuro/student-ui";
 import { PrintBrandMark } from "@/components/neuro/print-ui";
 import { formatDate, studentAge } from "@/services/student-service";
+import { formatCpf } from "@/services/cpf";
 import { ActivitySuggestions } from "@/components/neuro/activity-suggestions";
-import { EmergencyBadge, HealthSection, PackageSection, PhotoButton } from "@/components/neuro/student-care";
+import { EmergencyBadge, GuardianCpfButton, HealthSection, PackageSection, PhotoButton } from "@/components/neuro/student-care";
 import { ConsentSection } from "@/components/neuro/consent-section";
 import { ExportDataButton } from "@/components/neuro/export-data-button";
 import { useAuditView } from "@/hooks/use-audit";
@@ -159,6 +160,13 @@ function StudentProfile() {
           <dl className="details">
             <Detail label="Nome do responsável" value={student.guardian} />
             <Detail label="Parentesco" value={student.relationship} />
+            <div>
+              <dt>CPF do responsável</dt>
+              <dd className="flex flex-wrap items-center gap-2">
+                {student.guardianCpf ? formatCpf(student.guardianCpf) : "Não informado"}
+                <GuardianCpfButton student={student} />
+              </dd>
+            </div>
             <Detail label="Telefone" value={student.phone} />
             <Detail label="E-mail" value={student.email} />
           </dl>

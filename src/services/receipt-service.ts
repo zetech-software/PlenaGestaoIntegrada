@@ -1,3 +1,4 @@
+import { formatCpf, validateGuardianCpf } from "./cpf";
 import type { Charge } from "@/types/finance";
 
 const units = [
@@ -88,4 +89,11 @@ export function receiptNumber(charge: Pick<Charge, "id" | "paidOn">) {
   const year = (charge.paidOn ?? "").slice(0, 4);
   const code = charge.id.replace(/-/g, "").slice(-8).toUpperCase();
   return year ? `${year}-${code}` : code;
+}
+
+/** Quem pagou: o responsável (ou o próprio aluno) e o CPF formatado, quando informado e válido. */
+export function receiptPayer(student: { name: string; guardian: string; guardianCpf?: string | undefined }) {
+  const name = student.guardian.trim() || student.name;
+  const cpf = student.guardianCpf ?? "";
+  return { name, cpf: cpf && validateGuardianCpf(cpf) === null ? formatCpf(cpf) : null };
 }
