@@ -1442,6 +1442,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      extend_tenant_paid_period: {
+        Args: { _period_end: string; _tenant_id: string }
+        Returns: undefined
+      }
       family_portal: { Args: Record<PropertyKey, never>; Returns: Json }
       has_active_consent: {
         Args: { _purpose: string; _student_id: string }
@@ -1505,6 +1509,10 @@ export type Database = {
         }[]
       }
       tenant_is_active: { Args: Record<PropertyKey, never>; Returns: boolean }
+      tenant_period_is_valid: {
+        Args: { _requires_payment: boolean; _valid_until: string }
+        Returns: boolean
+      }
       tenant_seat_usage: {
         Args: Record<PropertyKey, never>
         Returns: {

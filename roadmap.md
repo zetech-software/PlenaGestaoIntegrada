@@ -53,7 +53,9 @@
 
 ## Alertas de segurança selecionados
 - [x] Recuperação de senha usa somente o endereço oficial da Plena, sem confiar na origem da solicitação
-- [ ] Bloqueio por pagamento pendente: aguarda autorização sobre bloqueio imediato ou após o período já pago, para não interromper atendimentos sem confirmação
+- [x] Bloqueio por pagamento pendente somente após o último dia contratado, verificado no banco; portal e regras clínicas compartilham o prazo; renovação permanece disponível
+- [x] Eventos de assinatura não ampliam o prazo sem pagamento confirmado; testes não alteram o acesso real
+- [x] Verificação: 63 testes passaram; sete cenários de prazo conferidos no banco; atualização de prazo restrita ao processamento de pagamentos; análise básica sem alertas
 - [x] Conferir convites: apenas operador autorizado cria ambientes novos e convida o responsável
 - [x] Substituir links compartilháveis dos arquivos clínicos por abertura autenticada; testes cobrem nova verificação após revogação
 

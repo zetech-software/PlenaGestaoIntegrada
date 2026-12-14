@@ -12,7 +12,10 @@ export const prepareSubscriptionCheckout = createServerFn({ method: "POST" })
     annual: Boolean(d.annual),
   }))
   .handler(async ({ data, context }) => {
-    const { data: isAdmin } = await context.supabase.rpc("is_tenant_admin");
+    // Renovação não é recurso clínico: continua permitida após o período pago vencer.
+    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId, _role: "admin",
+    });
     if (!isAdmin) throw new Error("Só o administrador da clínica pode contratar a assinatura.");
     const { data: tenantId } = await context.supabase.rpc("current_tenant_id");
     const { data: tenant } = await context.supabase

@@ -246,6 +246,27 @@
       "when": 1797214306257,
       "tag": "0034_family_observations_approval",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797215490121,
+      "tag": "0035_enforce_paid_period_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797215523626,
+      "tag": "0036_allow_expired_tenant_billing_read",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797215610367,
+      "tag": "0037_verify_paid_period_and_billing_policy",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,1 @@
+CREATE POLICY "Administrador consulta própria clínica para renovar" ON public.tenants FOR SELECT TO authenticated USING (id = public.current_tenant_id() AND public.has_role(auth.uid(), 'admin'));
