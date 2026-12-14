@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { planProgress, portalAccessMessage, portalFromJson, portalLoginUrl } from "@/services/family-portal";
-import { canManageFamilyAccess, isFamilyAccount } from "@/services/permissions";
+import { planProgress, portalAccessMessage, portalFromJson, portalLoginUrl, passwordChangeError, validatePasswordChange } from "@/services/family-portal";
+import { canApproveFamilyObservations, canManageFamilyAccess, isFamilyAccount } from "@/services/permissions";
+import { canShareObservations, DemoRecordService } from "@/services/record-service";
 
 describe("Portal da Família", () => {
   it("só administração e clínica liberam o acesso do responsável", () => {
@@ -57,5 +58,43 @@ describe("Portal da Família", () => {
     expect(portalLoginUrl("https://id-preview--608dc163.lovable.app")).toBe(published);
     expect(portalLoginUrl(published)).toBe(published);
     expect(portalLoginUrl("https://app.clinica.com.br")).toBe("https://app.clinica.com.br");
+  });
+  it("só administração e clínica aprovam observações para a família", () => {
+    expect(canApproveFamilyObservations("admin")).toBe(true);
+    expect(canApproveFamilyObservations("clinica")).toBe(true);
+    expect(canApproveFamilyObservations("terapeuta")).toBe(false);
+    expect(canApproveFamilyObservations(null)).toBe(false);
+  });
+  it("observações começam sem aprovação e só registro com observação pode ser liberado", async () => {
+    const base = { studentId: "s1", date: "2026-12-01", specialty: "Psicologia" as const, objectives: "Atenção sustentada", activities: "", evolution: "Estável" as const, nextSteps: "" };
+    const service = new DemoRecordService([], [{ ...base, id: "a", observations: "Obs" }, { ...base, id: "b", observations: "  " }]);
+    expect((await service.listRecords()).every((r) => !r.familyObservations)).toBe(true);
+    await service.setFamilyObservations("a", true);
+    expect((await service.listRecords()).find((r) => r.id === "a")?.familyObservations).toBe(true);
+    await expect(service.setFamilyObservations("b", true)).rejects.toThrow();
+    expect(canShareObservations({ observations: "" })).toBe(false);
+  });
+  it("portal mostra a observação que veio aprovada e nada quando veio vazia", () => {
+    const rec = (id: string, observations: string) => ({ id, date: "2026-12-01", specialty: "Psicologia", objectives: "x", activities: "", observations, evolution: "Estável", next_steps: "", template_answers: [] });
+    const [item] = portalFromJson([{ id: "s1", name: "Lucas", report_allowed: true, records: [rec("a", "Aprovada"), rec("b", "")] }]);
+    expect(item?.records.map((r) => r.observations)).toEqual(["Aprovada", ""]);
+  });
+  it("uma conta com dois filhos recebe os dois, cada um com os próprios dados", () => {
+    const child = (id: string, name: string, charge: string) => ({ id, name, clinic: { name: `Clínica de ${name}` }, charges: [{ id: charge, description: `Mensalidade ${name}`, amount_cents: 100, due_date: "2026-12-10", status: "Em aberto" }] });
+    const items = portalFromJson([child("s1", "Ana", "c1"), child("s2", "Beto", "c2")]);
+    expect(items.map((i) => i.student.name)).toEqual(["Ana", "Beto"]);
+    expect(items[0]?.charges.map((c) => c.studentId)).toEqual(["s1"]);
+    expect(items[1]?.charges.map((c) => c.studentId)).toEqual(["s2"]);
+    expect(items[1]?.clinic.name).toBe("Clínica de Beto");
+  });
+  it("troca de senha exige a atual, 8 caracteres, senha diferente e confirmação igual", () => {
+    expect(validatePasswordChange("", "novasenha1", "novasenha1")).not.toBeNull();
+    expect(validatePasswordChange("atual123", "curta", "curta")).not.toBeNull();
+    expect(validatePasswordChange("atual123", "atual123", "atual123")).not.toBeNull();
+    expect(validatePasswordChange("atual123", "novasenha1", "novasenha2")).not.toBeNull();
+    expect(validatePasswordChange("atual123", "novasenha1", "novasenha1")).toBeNull();
+    expect(passwordChangeError("current_password_invalid")).toBe("Senha atual incorreta.");
+    expect(passwordChangeError("weak_password")).toContain("fácil de adivinhar");
+    expect(passwordChangeError(undefined)).toContain("Não foi possível");
   });
 });

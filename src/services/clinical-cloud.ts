@@ -180,4 +180,18 @@ export class CloudRecordService implements RecordService {
     if (error) throw error;
     return recordFromRow(data);
   }
+  async setFamilyObservations(id: string, approved: boolean) {
+    const { error } = await supabase
+      .from("record_entries")
+      .update({ family_observations: approved })
+      .eq("id", id)
+      .select("id")
+      .single();
+    if (error)
+      throw new Error(
+        error.code === "42501"
+          ? "Somente a administração da clínica libera observações para a família."
+          : "Não foi possível salvar a liberação. Tente novamente.",
+      );
+  }
 }

@@ -40,6 +40,8 @@ export interface RecordEntry {
   nextSteps: string;
   /** Respostas do modelo da especialidade. */
   templateAnswers?: TemplateAnswer[];
+  /** A clínica aprovou mostrar as observações desta sessão no Portal da Família. */
+  familyObservations?: boolean;
 }
 export type RecordDraft = Omit<RecordEntry, "id">;
 export interface RecordService {
@@ -47,4 +49,6 @@ export interface RecordService {
   listRecords(): Promise<RecordEntry[]>;
   saveAnamnesis(draft: AnamnesisDraft): Promise<Anamnesis>;
   addRecord(draft: RecordDraft): Promise<RecordEntry>;
+  /** Aprova ou retira a aprovação das observações para o Portal da Família. */
+  setFamilyObservations(id: string, approved: boolean): Promise<void>;
 }

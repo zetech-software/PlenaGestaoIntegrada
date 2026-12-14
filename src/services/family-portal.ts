@@ -211,3 +211,31 @@ export function portalLoginUrl(origin: string) {
     return PUBLISHED_URL;
   }
 }
+
+export const MIN_PASSWORD = 8;
+/** Confere a troca de senha antes de enviar. Retorna a mensagem de erro ou null. */
+export function validatePasswordChange(current: string, next: string, confirm: string): string | null {
+  if (!current) return "Informe a senha atual.";
+  if (next.length < MIN_PASSWORD) return `A nova senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`;
+  if (next.length > 72) return "A nova senha deve ter no máximo 72 caracteres.";
+  if (next === current) return "A nova senha precisa ser diferente da atual.";
+  if (next !== confirm) return "As senhas novas não são iguais.";
+  return null;
+}
+/**
+ * Troca a senha de quem está conectado. O servidor confere a senha atual junto com a troca,
+ * e as outras sessões abertas da conta são encerradas.
+ */
+export async function changeOwnPassword(current: string, next: string) {
+  const { error } = await supabase.auth.updateUser({ password: next, current_password: current });
+  if (error) throw new Error(passwordChangeError(error.code));
+  await supabase.auth.signOut({ scope: "others" });
+}
+/** Mensagem para cada recusa do servidor na troca de senha. */
+export function passwordChangeError(code: string | undefined) {
+  if (code === "current_password_invalid" || code === "current_password_required")
+    return "Senha atual incorreta.";
+  if (code === "weak_password") return "Senha muito fácil de adivinhar. Escolha outra.";
+  if (code === "same_password") return "A nova senha precisa ser diferente da atual.";
+  return "Não foi possível trocar a senha. Tente novamente.";
+}

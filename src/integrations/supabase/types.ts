@@ -583,6 +583,7 @@ export type Database = {
           created_at: string
           date: string
           evolution: string
+          family_observations: boolean
           id: string
           next_steps: string
           objectives: string
@@ -599,6 +600,7 @@ export type Database = {
           created_at?: string
           date: string
           evolution: string
+          family_observations?: boolean
           id?: string
           next_steps?: string
           objectives: string
@@ -614,6 +616,7 @@ export type Database = {
           created_at?: string
           date?: string
           evolution?: string
+          family_observations?: boolean
           id?: string
           next_steps?: string
           objectives?: string

@@ -11,6 +11,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useStudents } from "@/hooks/use-students";
+import { useAuth } from "@/hooks/use-auth";
+import { canApproveFamilyObservations } from "@/services/permissions";
+import { toast } from "sonner";
 import { useAudit, useAuditView } from "@/hooks/use-audit";
 import { RETENTION_YEARS, retentionUntil } from "@/services/export-service";
 import { useRecords } from "@/hooks/use-records";
@@ -58,7 +61,10 @@ function RecordPage() {
   const { log } = useAudit();
   useAuditView("prontuario", id);
   const { students, isLoading: studentsLoading } = useStudents();
-  const { anamneses, records, isLoading: recordsLoading, addRecord } = useRecords();
+  const { anamneses, records, isLoading: recordsLoading, addRecord, setFamilyObservations } = useRecords();
+  const { role } = useAuth();
+  const canApprove = canApproveFamilyObservations(role);
+  const [sharing, setSharing] = useState<string | null>(null);
   const student = students.find((s) => s.id === id);
   const list = recordsFor(records, id);
   const summary = evolutionSummary(list);
@@ -304,6 +310,33 @@ function RecordPage() {
                   <div>
                     <dt>Observações</dt>
                     <dd>{r.observations}</dd>
+                    <div className="no-print mt-2 flex flex-wrap items-center gap-2">
+                      <span className={`status ${r.familyObservations ? "" : "muted"}`}>
+                        {r.familyObservations
+                          ? "Liberada no Portal da Família"
+                          : "Não aparece no Portal da Família"}
+                      </span>
+                      {canApprove ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          disabled={sharing === r.id}
+                          onClick={() => {
+                            const approved = !r.familyObservations;
+                            setSharing(r.id);
+                            void setFamilyObservations(r.id, approved)
+                              .then(() => {
+                                log("editou", "prontuario", id, approved ? "observações liberadas para a família" : "observações retiradas do portal");
+                                toast.success(approved ? "Observações liberadas para a família." : "Observações retiradas do portal.");
+                              })
+                              .catch((e: Error) => toast.error(e.message))
+                              .finally(() => setSharing(null));
+                          }}
+                        >
+                          {r.familyObservations ? "Retirar do portal" : "Liberar para a família"}
+                        </Button>
+                      ) : null}
+                    </div>
                   </div>
                 ) : null}
                 <TemplateAnswersList answers={r.templateAnswers ?? []} />

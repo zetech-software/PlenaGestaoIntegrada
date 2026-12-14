@@ -6,9 +6,14 @@
 - [x] App instalável na tela inicial do celular (sem modo offline)
 - [x] Portal da Família: conta criada pela clínica (e-mail e senha); responsável vê próximos atendimentos, cobranças e recibos, relatório para a família e plano com metas
 - [x] Conferido no navegador (Clínica Piloto, contas de teste): CPF inválido recusado, recibo com CPF, relatórios com e sem consentimento, liberar e remover acesso, portal no computador e no celular; responsável não lê tabelas da clínica; 238 testes; dados de teste removidos
-- [ ] Conferir a instalação do app em um celular real, no endereço publicado
-- [ ] Portal: responsável com dois filhos e reaproveitamento de conta já existente (regras prontas, não reexecutadas)
-- [ ] Portal: troca de senha pelo próprio responsável (hoje a clínica remove e cria o acesso de novo)
+
+## Portal da Família — ajustes (dez/2026)
+- [x] Observações de sessão só aparecem no portal depois de aprovadas pela clínica, sessão por sessão; terapeuta não aprova (regra no banco)
+- [x] Responsável troca a própria senha no portal, informando a senha atual; outros aparelhos são desconectados
+- [x] Uma conta de responsável acessa todos os filhos vinculados; a clínica vincula o segundo filho sem criar outra senha e pode devolver um acesso removido
+- [x] Conferido no navegador com dois irmãos e um terceiro aluno sem vínculo: dados separados por filho, aprovação e retirada, troca de senha, remoção e devolução do acesso; dados de teste removidos
+- [x] Instalação conferida com celular simulado: nome, ícones e modo de tela cheia sem erros; ajustes para iPhone adicionados
+- [ ] Instalar em um celular real depois de publicar (o endereço publicado ainda não tem os arquivos de instalação)
 
 ## Fase 3 — Comunicação e financeiro (dez/2026)
 - [x] Recibo de pagamento com valor por extenso, para imprimir ou salvar em PDF (só cobrança paga)

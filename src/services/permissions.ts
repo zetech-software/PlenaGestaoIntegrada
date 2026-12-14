@@ -58,6 +58,10 @@ export function canManageFamilyAccess(role: AppRole | null) {
 export function isFamilyAccount(role: AppRole | null, guardian: boolean) {
   return role === null && guardian;
 }
+/** Aprovar observações de sessão para a família é decisão da clínica, não do terapeuta (o banco também recusa). */
+export function canApproveFamilyObservations(role: AppRole | null) {
+  return role === "admin" || role === "clinica";
+}
 /** Horas contratadas são um dado comercial: só administração e clínica alteram (o banco também recusa). */
 export function canEditPackage(role: AppRole | null) {
   return role === "admin" || role === "clinica";

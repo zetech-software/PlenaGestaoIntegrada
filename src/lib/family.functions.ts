@@ -6,7 +6,8 @@ const input = z.object({
   studentId: z.string().uuid("Aluno inválido."),
   email: z.string().trim().toLowerCase().email("E-mail inválido.").max(255),
   fullName: z.string().trim().min(2, "Informe o nome do responsável.").max(120),
-  password: z.string().min(8, "A senha precisa ter pelo menos 8 caracteres.").max(72),
+  // Só é usada quando a conta ainda não existe; responsável que já tem conta mantém a senha dele.
+  password: z.string().max(72).default(""),
 });
 
 /**
@@ -51,15 +52,22 @@ export const createGuardianAccess = createServerFn({ method: "POST" })
           .select("student_id", { count: "exact", head: true })
           .eq("user_id", existing.id),
       ]);
-      if (existing.tenant_id || (roles ?? 0) > 0 || (links ?? 0) === 0)
+      const { data: account } = await supabaseAdmin.auth.admin.getUserById(existing.id);
+      // Conta de responsável é a que uma clínica criou para o portal (marcada pelo servidor) ou já tem filho vinculado.
+      const isGuardian = account.user?.app_metadata["guardian"] === true || (links ?? 0) > 0;
+      if (existing.tenant_id || (roles ?? 0) > 0 || !isGuardian)
         return { error: "Já existe uma conta com este e-mail. Use outro e-mail para o responsável." };
       userId = existing.id;
       reused = true;
     } else {
+      if (data.password.length < 8)
+        return { error: "Informe uma senha de pelo menos 8 caracteres para criar a conta do responsável." };
       const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
         email: data.email,
         password: data.password,
         email_confirm: true,
+        // Marca gravada só pelo servidor: identifica a conta como de responsável, mesmo sem filho vinculado.
+        app_metadata: { guardian: true },
         user_metadata: { full_name: data.fullName },
       });
       if (error || !created.user) {

@@ -22,6 +22,7 @@ interface Ctx {
   error: Error | null;
   saveAnamnesis: (d: AnamnesisDraft) => Promise<Anamnesis>;
   addRecord: (d: RecordDraft) => Promise<RecordEntry>;
+  setFamilyObservations: (id: string, approved: boolean) => Promise<void>;
   attachments: Attachment[];
   addAttachment: (
     file: File,
@@ -45,6 +46,10 @@ export function RecordsProvider({ children }: { children: ReactNode }) {
   });
   const addRecord = useMutation({
     mutationFn: (d: RecordDraft) => service.addRecord(d),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: recordsKey }),
+  });
+  const share = useMutation({
+    mutationFn: (d: { id: string; approved: boolean }) => service.setFamilyObservations(d.id, d.approved),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: recordsKey }),
   });
   const attachments = useQuery({
@@ -76,6 +81,7 @@ export function RecordsProvider({ children }: { children: ReactNode }) {
     error: anamneses.error ?? records.error ?? attachments.error,
     saveAnamnesis: (d) => saveAnamnesis.mutateAsync(d),
     addRecord: (d) => addRecord.mutateAsync(d),
+    setFamilyObservations: (id, approved) => share.mutateAsync({ id, approved }),
   };
   return <RecordContext.Provider value={value}>{children}</RecordContext.Provider>;
 }

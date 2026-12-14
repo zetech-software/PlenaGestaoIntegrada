@@ -1,13 +1,22 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, FileText, LogOut, Printer, Receipt, Target, Wallet } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileText, KeyRound, LogOut, Printer, Receipt, Target, Wallet } from "lucide-react";
+import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlenaMark } from "@/components/neuro/plena-logo";
 import { ReceiptDocument } from "@/components/neuro/receipt-document";
 import { ReportDocument } from "@/components/neuro/report-document";
 import { useAuth } from "@/hooks/use-auth";
 import { displayStatus, formatBRL } from "@/services/finance-service";
-import { loadFamilyPortal, planProgress, type PortalStudent } from "@/services/family-portal";
+import {
+  changeOwnPassword,
+  loadFamilyPortal,
+  planProgress,
+  validatePasswordChange,
+  type PortalStudent,
+} from "@/services/family-portal";
 import { buildHistoryReport } from "@/services/history-export";
 import { canIssueReceipt } from "@/services/receipt-service";
 import { formatDate } from "@/services/student-service";
@@ -40,9 +49,12 @@ export function FamilyPortal() {
               </span>
             </div>
           </div>
-          <Button variant="outline" size="sm" onClick={() => void signOut()}>
-            <LogOut /> Sair
-          </Button>
+          <div className="flex flex-wrap justify-end gap-2">
+            <PasswordButton />
+            <Button variant="outline" size="sm" onClick={() => void signOut()}>
+              <LogOut /> Sair
+            </Button>
+          </div>
         </div>
       </header>
       <main className="mx-auto grid max-w-4xl gap-5 px-4 py-6">
@@ -74,7 +86,10 @@ export function FamilyPortal() {
                     type="button"
                     role="tab"
                     aria-selected={i.student.id === current.student.id}
-                    onClick={() => setSelected(i.student.id)}
+                    onClick={() => {
+                      setSelected(i.student.id);
+                      setView({ kind: "inicio" });
+                    }}
                     className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
                       i.student.id === current.student.id
                         ? "border-primary bg-primary text-primary-foreground"
@@ -264,6 +279,82 @@ function ReportView({ item, onBack }: { item: PortalStudent; onBack: () => void 
     <>
       <Toolbar onBack={onBack} label="Baixar relatório em PDF" />
       <ReportDocument report={report} student={item.student} clinicName={item.clinic.name} />
+    </>
+  );
+}
+
+/** O responsável troca a própria senha; a senha atual é exigida de novo. */
+function PasswordButton() {
+  const [open, setOpen] = useState(false);
+  const empty = { current: "", next: "", confirm: "" };
+  const [form, setForm] = useState(empty);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const field = (k: keyof typeof empty) => ({
+    value: form[k],
+    onChange: (e: { target: { value: string } }) => {
+      setForm({ ...form, [k]: e.target.value });
+      setError("");
+    },
+  });
+  return (
+    <>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => {
+          setForm(empty);
+          setError("");
+          setOpen(true);
+        }}
+      >
+        <KeyRound /> <span className="sr-only sm:not-sr-only">Trocar senha</span>
+      </Button>
+      <Dialog open={open} onOpenChange={(v) => (busy ? undefined : setOpen(v))}>
+        <DialogContent className="agenda-dialog">
+          <DialogHeader>
+            <DialogTitle>Trocar senha</DialogTitle>
+            <DialogDescription>
+              Depois da troca, outros aparelhos conectados com esta conta precisam entrar de novo.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            className="agenda-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const problem = validatePasswordChange(form.current, form.next, form.confirm);
+              if (problem) return setError(problem);
+              if (busy) return;
+              setBusy(true);
+              void changeOwnPassword(form.current, form.next)
+                .then(() => {
+                  toast.success("Senha alterada.");
+                  setOpen(false);
+                })
+                .catch((err: Error) => setError(err.message))
+                .finally(() => setBusy(false));
+            }}
+          >
+            <div className="form-field">
+              <label htmlFor="pw-current">Senha atual</label>
+              <Input id="pw-current" type="password" autoComplete="current-password" required {...field("current")} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="pw-next">Nova senha</label>
+              <Input id="pw-next" type="password" autoComplete="new-password" required minLength={8} maxLength={72} {...field("next")} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="pw-confirm">Repita a nova senha</label>
+              <Input id="pw-confirm" type="password" autoComplete="new-password" required {...field("confirm")} />
+            </div>
+            {error ? <p role="alert" className="ai-error">{error}</p> : null}
+            <div className="form-actions">
+              <Button type="button" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>Cancelar</Button>
+              <Button type="submit" disabled={busy}>{busy ? "Salvando..." : "Salvar nova senha"}</Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

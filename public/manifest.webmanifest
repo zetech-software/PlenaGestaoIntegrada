@@ -3,6 +3,7 @@
   "short_name": "Plena",
   "description": "Gestão de atendimentos, prontuários e acompanhamento de alunos e pacientes.",
   "lang": "pt-BR",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

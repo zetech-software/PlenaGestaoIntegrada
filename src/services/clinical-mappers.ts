@@ -132,6 +132,7 @@ export function recordFromRow(r: Tables<"record_entries">): RecordEntry {
     evolution: r.evolution as RecordEntry["evolution"],
     nextSteps: r.next_steps,
     templateAnswers: parseAnswers(r.template_answers),
+    familyObservations: r.family_observations,
   };
 }
 export function recordToRow(d: RecordDraft): TablesInsert<"record_entries"> {

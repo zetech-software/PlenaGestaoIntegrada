@@ -152,9 +152,12 @@ export function FamilyAccessSection({ student }: { student: Student }) {
           <div className="form-field">
             <label htmlFor="fa-pass">Senha de entrada</label>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-              <Input id="fa-pass" required minLength={8} maxLength={72} autoComplete="off" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+              <Input id="fa-pass" minLength={8} maxLength={72} aria-describedby="fa-pass-help" autoComplete="off" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
               <Button type="button" variant="outline" onClick={() => setForm({ ...form, password: suggestPassword() })}>Gerar</Button>
             </div>
+            <p id="fa-pass-help" className="text-xs text-muted-foreground">
+              Se o responsável já usa o portal por outro filho, deixe em branco: ele continua com a própria senha.
+            </p>
           </div>
         </div>
         {error ? <p role="alert" className="ai-error">{error}</p> : null}

@@ -34,6 +34,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [guardian, setGuardian] = useState(false);
   const [recovering, setRecovering] = useState(arrivedByRecoveryLink);
   const userId = session?.user.id;
+  // Marca posta pelo servidor ao criar a conta do responsável; o usuário não consegue alterá-la.
+  const guardianAccount = session?.user.app_metadata["guardian"] === true;
   const reloadAccess = useCallback(async () => {
     if (!userId) {
       setRole(null);
@@ -46,10 +48,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       supabase.from("student_assignments").select("student_id, student_ref").eq("user_id", userId),
     ]);
     const primary = primaryRole((roles.data ?? []).map((r) => r.role));
-    setGuardian(primary === null ? await isGuardianAccount(userId) : false);
+    setGuardian(primary === null ? guardianAccount || (await isGuardianAccount(userId)) : false);
     setRole(primary);
     setAssigned((links.data ?? []).map((l) => l.student_ref ?? l.student_id));
-  }, [userId]);
+  }, [userId, guardianAccount]);
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       if (event === "TOKEN_REFRESHED") return;

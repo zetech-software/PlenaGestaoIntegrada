@@ -23,6 +23,10 @@ export function validateRecord(draft: RecordDraft) {
     return `Descreva os objetivos com pelo menos ${MIN_TEXT} caracteres.`;
   return null;
 }
+/** Só há o que aprovar quando a sessão tem observações escritas. */
+export function canShareObservations(record: Pick<RecordEntry, "observations">) {
+  return record.observations.trim().length > 0;
+}
 /** Mais recente primeiro. */
 export function recordsFor(records: RecordEntry[], studentId: string) {
   return records
@@ -64,5 +68,11 @@ export class DemoRecordService implements RecordService {
     const entry: RecordEntry = { ...draft, id: `reg-${++this.seq}` };
     this.records = [...this.records, entry];
     return { ...entry };
+  }
+  async setFamilyObservations(id: string, approved: boolean) {
+    const target = this.records.find((r) => r.id === id);
+    if (!target) throw new Error("Registro não encontrado.");
+    if (approved && !canShareObservations(target)) throw new Error("Este registro não tem observações.");
+    this.records = this.records.map((r) => (r.id === id ? { ...r, familyObservations: approved } : r));
   }
 }
