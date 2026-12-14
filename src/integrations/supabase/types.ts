@@ -71,6 +71,7 @@ export type Database = {
           school: string
           specialty: string
           student_id: string
+          template_answers: NonNullable<Json>
           tenant_id: string
           updated_at: string
         }
@@ -88,6 +89,7 @@ export type Database = {
           school?: string
           specialty: string
           student_id: string
+          template_answers?: NonNullable<Json>
           tenant_id?: string
           updated_at?: string
         }
@@ -104,6 +106,7 @@ export type Database = {
           school?: string
           specialty?: string
           student_id?: string
+          template_answers?: NonNullable<Json>
           tenant_id?: string
           updated_at?: string
         }
@@ -251,6 +254,39 @@ export type Database = {
           },
           {
             foreignKeyName: "charges_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clinical_templates: {
+        Row: {
+          fields: NonNullable<Json>
+          kind: string
+          specialty: string
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          fields?: NonNullable<Json>
+          kind: string
+          specialty: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Update: {
+          fields?: NonNullable<Json>
+          kind?: string
+          specialty?: string
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clinical_templates_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: false
             referencedRelation: "tenants"
@@ -464,6 +500,7 @@ export type Database = {
           observations: string
           specialty: string
           student_id: string
+          template_answers: NonNullable<Json>
           tenant_id: string
           updated_at: string
         }
@@ -479,6 +516,7 @@ export type Database = {
           observations: string
           specialty: string
           student_id: string
+          template_answers?: NonNullable<Json>
           tenant_id?: string
           updated_at?: string
         }
@@ -493,6 +531,7 @@ export type Database = {
           observations?: string
           specialty?: string
           student_id?: string
+          template_answers?: NonNullable<Json>
           tenant_id?: string
           updated_at?: string
         }

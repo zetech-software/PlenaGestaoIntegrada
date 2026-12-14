@@ -17,6 +17,16 @@ import { formatDate } from "@/services/student-service";
 import { BackToProfile, Field, TextField } from "@/components/neuro/record-ui";
 import { AttachmentsSection } from "@/components/neuro/attachments-section";
 import { DemoFooter } from "@/components/neuro/student-ui";
+import { TemplateAnswersList, TemplateFields } from "@/components/neuro/template-fields";
+import { useTemplates } from "@/hooks/use-templates";
+import {
+  collectAnswers,
+  orphanAnswers,
+  resolveTemplate,
+  validateAnswers,
+  valuesFromAnswers,
+} from "@/services/template-service";
+import type { AnswerValues } from "@/types/template";
 
 export const Route = createFileRoute("/alunos/$id_/anamnese")({
   head: () => ({
@@ -38,7 +48,8 @@ export const Route = createFileRoute("/alunos/$id_/anamnese")({
   component: AnamnesisPage,
 });
 
-const sections: { key: keyof AnamnesisDraft; label: string; hint: string; required?: boolean }[] = [
+type TextKey = Exclude<keyof AnamnesisDraft, "studentId" | "specialty" | "templateAnswers">;
+const sections: { key: TextKey; label: string; hint: string; required?: boolean }[] = [
   {
     key: "mainComplaint",
     label: "Queixa principal",
@@ -62,7 +73,8 @@ function AnamnesisPage() {
   const { isLoading: studentsLoading } = useStudents();
   const { isLoading: recordsLoading } = useRecords();
   // O formulário parte da anamnese já salva, então só abre depois que os dados chegam.
-  if (studentsLoading || recordsLoading)
+  const { isLoading: templatesLoading } = useTemplates();
+  if (studentsLoading || recordsLoading || templatesLoading)
     return (
       <main className="page" aria-busy="true">
         <p role="status">Carregando anamnese...</p>
@@ -81,7 +93,7 @@ function AnamnesisForm() {
   const existing = anamneses.find((a) => a.studentId === id);
   const [draft, setDraft] = useState<AnamnesisDraft>(() => {
     if (existing) {
-      const { updatedAt: _u, ...rest } = existing;
+      const { updatedAt: _u, templateAnswers: _t, ...rest } = existing;
       return rest;
     }
     return {
@@ -98,6 +110,11 @@ function AnamnesisForm() {
     };
   });
   const [error, setError] = useState("");
+  const { templates } = useTemplates();
+  const saved = existing?.templateAnswers ?? [];
+  const [values, setValues] = useState<AnswerValues>(() => valuesFromAnswers(saved));
+  const fields = resolveTemplate(templates, draft.specialty, "anamnese").fields;
+  const earlier = orphanAnswers(fields, saved);
   if (!student)
     return (
       <main className="page">
@@ -129,8 +146,16 @@ function AnamnesisForm() {
         className="form-section"
         onSubmit={async (e) => {
           e.preventDefault();
+          const problem = validateAnswers(fields, values);
+          if (problem) {
+            setError(problem);
+            return;
+          }
           try {
-            await saveAnamnesis(draft);
+            await saveAnamnesis({
+              ...draft,
+              templateAnswers: collectAnswers(fields, values, saved),
+            });
             log("editou", "anamnese", id);
             await navigate({ to: "/alunos/$id", params: { id } });
           } catch (err) {
@@ -163,11 +188,38 @@ function AnamnesisForm() {
               label={s.label}
               hint={s.hint}
               required={s.required}
-              value={String(draft[s.key])}
+              value={draft[s.key]}
               onChange={(v) => setDraft({ ...draft, [s.key]: v })}
             />
           ))}
         </div>
+        {fields.length > 0 ? (
+          <>
+            <h2 className="mt-6">Perguntas de {draft.specialty}</h2>
+            <p className="mb-3 text-sm text-muted-foreground">
+              Modelo da especialidade. A clínica ajusta estas perguntas em Configurações.
+            </p>
+            <div className="form-grid">
+              <TemplateFields
+                idPrefix="an-tpl"
+                fields={fields}
+                values={values}
+                onChange={(fieldId, v) => setValues({ ...values, [fieldId]: v })}
+              />
+            </div>
+          </>
+        ) : null}
+        {earlier.length > 0 ? (
+          <>
+            <h2 className="mt-6">Respostas de modelos anteriores</h2>
+            <p className="mb-3 text-sm text-muted-foreground">
+              Guardadas de outra especialidade ou de perguntas que saíram do modelo.
+            </p>
+            <dl className="details">
+              <TemplateAnswersList answers={earlier} />
+            </dl>
+          </>
+        ) : null}
         {error ? (
           <p className="ai-error" role="alert">
             {error}

@@ -1,5 +1,13 @@
 # Primeira entrega
 
+## Modelos por especialidade (dez/2026)
+- [x] Modelos padrão de anamnese e de evolução para as 6 especialidades
+- [x] Configurações > Modelos: perguntas de texto, uma opção ou várias opções, por clínica; restaurar padrão
+- [x] Anamnese e registro de sessão usam o modelo da especialidade; respostas guardam a pergunta do dia
+- [x] Conferido no navegador (Clínica Piloto, administrador de teste): configurar, registrar sessão, recarregar, restaurar; celular sem corte
+- [ ] Conferir como terapeuta (só leitura dos modelos) e em uma segunda clínica (regras no banco, não reexecutadas)
+- [ ] Respostas dos modelos nos relatórios para pais e escola (hoje não aparecem)
+
 ## Fechamento do núcleo — persistência (dez/2026)
 - [x] Planos de intervenção (PEI/PTI) e metas gravados permanentemente, plano e metas em uma única gravação
 - [x] Financeiro dos pacientes gravado permanentemente; só cobrança em aberto pode ser baixada ou cancelada

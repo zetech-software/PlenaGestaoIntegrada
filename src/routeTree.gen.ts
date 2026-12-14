@@ -26,6 +26,7 @@ import { Route as AlunosNovoRouteImport } from './routes/alunos.novo'
 import { Route as ConfiguracoesIndexRouteImport } from './routes/configuracoes.index'
 import { Route as ConfiguracoesAssinaturaRouteImport } from './routes/configuracoes.assinatura'
 import { Route as ConfiguracoesLogoRouteImport } from './routes/configuracoes.logo'
+import { Route as ConfiguracoesModelosRouteImport } from './routes/configuracoes.modelos'
 import { Route as ConfiguracoesWhatsappRouteImport } from './routes/configuracoes.whatsapp'
 import { Route as IntervencoesIndexRouteImport } from './routes/intervencoes.index'
 import { Route as IntervencoesIdRouteImport } from './routes/intervencoes.$id'
@@ -121,6 +122,11 @@ const ConfiguracoesLogoRoute = ConfiguracoesLogoRouteImport.update({
   path: '/logo',
   getParentRoute: () => ConfiguracoesRoute,
 } as any)
+const ConfiguracoesModelosRoute = ConfiguracoesModelosRouteImport.update({
+  id: '/modelos',
+  path: '/modelos',
+  getParentRoute: () => ConfiguracoesRoute,
+} as any)
 const ConfiguracoesWhatsappRoute = ConfiguracoesWhatsappRouteImport.update({
   id: '/whatsapp',
   path: '/whatsapp',
@@ -184,6 +190,7 @@ export interface FileRoutesByFullPath {
   '/alunos/novo': typeof AlunosNovoRoute
   '/configuracoes/assinatura': typeof ConfiguracoesAssinaturaRoute
   '/configuracoes/logo': typeof ConfiguracoesLogoRoute
+  '/configuracoes/modelos': typeof ConfiguracoesModelosRoute
   '/configuracoes/whatsapp': typeof ConfiguracoesWhatsappRoute
   '/intervencoes/$id': typeof IntervencoesIdRoute
   '/intervencoes/novo': typeof IntervencoesNovoRoute
@@ -209,6 +216,7 @@ export interface FileRoutesByTo {
   '/alunos/novo': typeof AlunosNovoRoute
   '/configuracoes/assinatura': typeof ConfiguracoesAssinaturaRoute
   '/configuracoes/logo': typeof ConfiguracoesLogoRoute
+  '/configuracoes/modelos': typeof ConfiguracoesModelosRoute
   '/configuracoes/whatsapp': typeof ConfiguracoesWhatsappRoute
   '/intervencoes/$id': typeof IntervencoesIdRoute
   '/intervencoes/novo': typeof IntervencoesNovoRoute
@@ -238,6 +246,7 @@ export interface FileRoutesById {
   '/alunos/novo': typeof AlunosNovoRoute
   '/configuracoes/assinatura': typeof ConfiguracoesAssinaturaRoute
   '/configuracoes/logo': typeof ConfiguracoesLogoRoute
+  '/configuracoes/modelos': typeof ConfiguracoesModelosRoute
   '/configuracoes/whatsapp': typeof ConfiguracoesWhatsappRoute
   '/intervencoes/$id': typeof IntervencoesIdRoute
   '/intervencoes/novo': typeof IntervencoesNovoRoute
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | '/alunos/novo'
     | '/configuracoes/assinatura'
     | '/configuracoes/logo'
+    | '/configuracoes/modelos'
     | '/configuracoes/whatsapp'
     | '/intervencoes/$id'
     | '/intervencoes/novo'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/alunos/novo'
     | '/configuracoes/assinatura'
     | '/configuracoes/logo'
+    | '/configuracoes/modelos'
     | '/configuracoes/whatsapp'
     | '/intervencoes/$id'
     | '/intervencoes/novo'
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/alunos/novo'
     | '/configuracoes/assinatura'
     | '/configuracoes/logo'
+    | '/configuracoes/modelos'
     | '/configuracoes/whatsapp'
     | '/intervencoes/$id'
     | '/intervencoes/novo'
@@ -471,6 +483,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfiguracoesLogoRouteImport
       parentRoute: typeof ConfiguracoesRoute
     }
+    '/configuracoes/modelos': {
+      id: '/configuracoes/modelos'
+      path: '/modelos'
+      fullPath: '/configuracoes/modelos'
+      preLoaderRoute: typeof ConfiguracoesModelosRouteImport
+      parentRoute: typeof ConfiguracoesRoute
+    }
     '/configuracoes/whatsapp': {
       id: '/configuracoes/whatsapp'
       path: '/whatsapp'
@@ -561,6 +580,7 @@ const AlunosRouteWithChildren =
 interface ConfiguracoesRouteChildren {
   ConfiguracoesAssinaturaRoute: typeof ConfiguracoesAssinaturaRoute
   ConfiguracoesLogoRoute: typeof ConfiguracoesLogoRoute
+  ConfiguracoesModelosRoute: typeof ConfiguracoesModelosRoute
   ConfiguracoesWhatsappRoute: typeof ConfiguracoesWhatsappRoute
   ConfiguracoesIndexRoute: typeof ConfiguracoesIndexRoute
 }
@@ -568,6 +588,7 @@ interface ConfiguracoesRouteChildren {
 const ConfiguracoesRouteChildren: ConfiguracoesRouteChildren = {
   ConfiguracoesAssinaturaRoute: ConfiguracoesAssinaturaRoute,
   ConfiguracoesLogoRoute: ConfiguracoesLogoRoute,
+  ConfiguracoesModelosRoute: ConfiguracoesModelosRoute,
   ConfiguracoesWhatsappRoute: ConfiguracoesWhatsappRoute,
   ConfiguracoesIndexRoute: ConfiguracoesIndexRoute,
 }

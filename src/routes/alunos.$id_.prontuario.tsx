@@ -28,6 +28,10 @@ import { BackToProfile, EvolutionBadge, Field, TextField } from "@/components/ne
 import { DemoFooter } from "@/components/neuro/student-ui";
 import { AttachmentsSection } from "@/components/neuro/attachments-section";
 import { AttendanceHistory } from "@/components/neuro/attendance-history";
+import { TemplateAnswersList, TemplateFields } from "@/components/neuro/template-fields";
+import { useTemplates } from "@/hooks/use-templates";
+import { collectAnswers, resolveTemplate, validateAnswers } from "@/services/template-service";
+import type { AnswerValues } from "@/types/template";
 
 export const Route = createFileRoute("/alunos/$id_/prontuario")({
   head: () => ({
@@ -69,9 +73,12 @@ function RecordPage() {
     nextSteps: "",
   };
   const [draft, setDraft] = useState<RecordDraft>(empty);
+  const [values, setValues] = useState<AnswerValues>({});
+  const { templates, isLoading: templatesLoading } = useTemplates();
+  const fields = resolveTemplate(templates, draft.specialty, "evolucao").fields;
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
-  if (studentsLoading || recordsLoading)
+  if (studentsLoading || recordsLoading || templatesLoading)
     return (
       <main className="page" aria-busy="true">
         <p role="status">Carregando prontuário...</p>
@@ -156,10 +163,16 @@ function RecordPage() {
           className="form-section agenda-form no-print"
           onSubmit={async (e) => {
             e.preventDefault();
+            const problem = validateAnswers(fields, values);
+            if (problem) {
+              setError(problem);
+              return;
+            }
             try {
-              await addRecord(draft);
+              await addRecord({ ...draft, templateAnswers: collectAnswers(fields, values) });
               log("criou", "prontuario", id, "registro de sessão");
               setDraft(empty);
+              setValues({});
               setOpen(false);
               setError("");
             } catch (err) {
@@ -231,6 +244,12 @@ function RecordPage() {
                 </SelectContent>
               </Select>
             </Field>
+            <TemplateFields
+              idPrefix="rg-tpl"
+              fields={fields}
+              values={values}
+              onChange={(fieldId, v) => setValues({ ...values, [fieldId]: v })}
+            />
             <TextField
               id="rg-next"
               label="Próximos passos"
@@ -287,6 +306,7 @@ function RecordPage() {
                     <dd>{r.observations}</dd>
                   </div>
                 ) : null}
+                <TemplateAnswersList answers={r.templateAnswers ?? []} />
                 {r.nextSteps ? (
                   <div>
                     <dt>Próximos passos</dt>

@@ -59,9 +59,10 @@ use the editor.
 - Use session_reservations as a trigger-maintained calendar occupancy ledger for both therapists; exclusion constraints prevent concurrent bookings even for appointments hidden by RLS.
 - Seed fictitious clinical data only in migrations for the designated demonstration tenant; never copy fixtures into new clients or seed on page load.
 
-- Waitlist uses Cloud RLS; its scheduling RPC saves sessions and completes the queue entry in one transaction so conflicts never falsely conclude a pending request.
-- Session status changes atomically append immutable attendance events via a database trigger; the record page displays these separately from clinical evolution to avoid automatic clinical assessments.
+- Waitlist scheduling RPC saves sessions and completes the entry in one transaction.
+- Session status changes append immutable attendance events by DB trigger, shown apart from clinical evolution.
 - Student links need an active terapeuta role.
 - Operator temp passwords only before first sign-in.
 - `package_hours` is staff-only by DB trigger.
 - `access_events`: written by `record_access`, read only via operator-only `access_report`.
+- Specialty templates: clinic overrides in `clinical_templates` (staff write), else code defaults; answers snapshot the question label so history survives edits.

@@ -204,6 +204,13 @@
       "when": 1797204452487,
       "tag": "0028_persist_plans_and_patient_charges",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797206158823,
+      "tag": "0029_clinical_templates_by_specialty",
+      "breakpoints": true
     }
   ]
 }

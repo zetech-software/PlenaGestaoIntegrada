@@ -1,3 +1,4 @@
+import type { TemplateAnswer } from "@/types/template";
 export const specialties = [
   "Neuropsicopedagogia",
   "Psicologia",
@@ -22,6 +23,8 @@ export interface Anamnesis {
   school: string;
   expectations: string;
   updatedAt: string;
+  /** Respostas do modelo da especialidade. */
+  templateAnswers?: TemplateAnswer[];
 }
 export type AnamnesisDraft = Omit<Anamnesis, "updatedAt">;
 
@@ -35,6 +38,8 @@ export interface RecordEntry {
   observations: string;
   evolution: Evolution;
   nextSteps: string;
+  /** Respostas do modelo da especialidade. */
+  templateAnswers?: TemplateAnswer[];
 }
 export type RecordDraft = Omit<RecordEntry, "id">;
 export interface RecordService {

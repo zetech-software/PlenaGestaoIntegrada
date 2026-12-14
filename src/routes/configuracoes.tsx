@@ -16,6 +16,7 @@ const tabs = [
   { to: "/configuracoes", label: "Cadastro da clínica", exact: true },
   { to: "/configuracoes/logo", label: "Logo", exact: false },
   { to: "/configuracoes/assinatura", label: "Assinatura", exact: false },
+  { to: "/configuracoes/modelos", label: "Modelos", exact: false },
   { to: "/configuracoes/whatsapp", label: "WhatsApp", exact: false },
 ] as const;
 

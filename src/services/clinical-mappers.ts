@@ -1,4 +1,5 @@
-import type { Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import type { Json, Tables, TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import { parseAnswers } from "./template-service";
 import type { Student, StudentPatch, StudentDraft } from "@/types/student";
 import type { Session, SessionDraft, ScheduleBlock } from "@/types/session";
 import type { Anamnesis, AnamnesisDraft, RecordEntry, RecordDraft } from "@/types/record";
@@ -98,6 +99,7 @@ export function anamnesisFromRow(r: Tables<"anamneses">): Anamnesis {
     school: r.school,
     expectations: r.expectations,
     updatedAt: r.updated_at.slice(0, 10),
+    templateAnswers: parseAnswers(r.template_answers),
   };
 }
 export function anamnesisToRow(d: AnamnesisDraft): TablesInsert<"anamneses"> {
@@ -112,6 +114,7 @@ export function anamnesisToRow(d: AnamnesisDraft): TablesInsert<"anamneses"> {
     family: d.family,
     school: d.school,
     expectations: d.expectations,
+    template_answers: (d.templateAnswers ?? []) as unknown as NonNullable<Json>,
   };
 }
 export function recordFromRow(r: Tables<"record_entries">): RecordEntry {
@@ -125,6 +128,7 @@ export function recordFromRow(r: Tables<"record_entries">): RecordEntry {
     observations: r.observations,
     evolution: r.evolution as RecordEntry["evolution"],
     nextSteps: r.next_steps,
+    templateAnswers: parseAnswers(r.template_answers),
   };
 }
 export function recordToRow(d: RecordDraft): TablesInsert<"record_entries"> {
@@ -137,5 +141,6 @@ export function recordToRow(d: RecordDraft): TablesInsert<"record_entries"> {
     observations: d.observations,
     evolution: d.evolution,
     next_steps: d.nextSteps,
+    template_answers: (d.templateAnswers ?? []) as unknown as NonNullable<Json>,
   };
 }
