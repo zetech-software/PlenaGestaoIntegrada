@@ -546,6 +546,13 @@ input {
 .appointment:last-child {
   border: 0;
 }
+/* Linhas do financeiro têm várias ações: quebram de linha em telas estreitas. */
+.finance-row {
+  flex-wrap: wrap;
+}
+.finance-row .appointment-info {
+  flex: 1 1 220px;
+}
 .appointment-time {
   width: 42px;
   flex-shrink: 0;
@@ -1246,6 +1253,7 @@ input {
   .app-main {
     margin: 0 !important;
     width: 100% !important;
+    transition: none;
   }
   .page {
     padding: 0;

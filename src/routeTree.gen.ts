@@ -35,6 +35,7 @@ import { Route as PlataformaAcessosRouteImport } from './routes/plataforma_.aces
 import { Route as AlunosIdAnamneseRouteImport } from './routes/alunos.$id_.anamnese'
 import { Route as AlunosIdProntuarioRouteImport } from './routes/alunos.$id_.prontuario'
 import { Route as AlunosIdRelatorioRouteImport } from './routes/alunos.$id_.relatorio'
+import { Route as FinanceiroReciboIdRouteImport } from './routes/financeiro_.recibo.$id'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -167,6 +168,11 @@ const AlunosIdRelatorioRoute = AlunosIdRelatorioRouteImport.update({
   path: '/$id/relatorio',
   getParentRoute: () => AlunosRoute,
 } as any)
+const FinanceiroReciboIdRoute = FinanceiroReciboIdRouteImport.update({
+  id: '/financeiro_/recibo/$id',
+  path: '/financeiro/recibo/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/alunos/$id/anamnese': typeof AlunosIdAnamneseRoute
   '/alunos/$id/prontuario': typeof AlunosIdProntuarioRoute
   '/alunos/$id/relatorio': typeof AlunosIdRelatorioRoute
+  '/financeiro/recibo/$id': typeof FinanceiroReciboIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -227,6 +234,7 @@ export interface FileRoutesByTo {
   '/alunos/$id/anamnese': typeof AlunosIdAnamneseRoute
   '/alunos/$id/prontuario': typeof AlunosIdProntuarioRoute
   '/alunos/$id/relatorio': typeof AlunosIdRelatorioRoute
+  '/financeiro/recibo/$id': typeof FinanceiroReciboIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
@@ -257,6 +265,7 @@ export interface FileRoutesById {
   '/alunos/$id_/anamnese': typeof AlunosIdAnamneseRoute
   '/alunos/$id_/prontuario': typeof AlunosIdProntuarioRoute
   '/alunos/$id_/relatorio': typeof AlunosIdRelatorioRoute
+  '/financeiro_/recibo/$id': typeof FinanceiroReciboIdRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
@@ -288,6 +297,7 @@ export interface FileRouteTypes {
     | '/alunos/$id/anamnese'
     | '/alunos/$id/prontuario'
     | '/alunos/$id/relatorio'
+    | '/financeiro/recibo/$id'
     | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -314,6 +324,7 @@ export interface FileRouteTypes {
     | '/alunos/$id/anamnese'
     | '/alunos/$id/prontuario'
     | '/alunos/$id/relatorio'
+    | '/financeiro/recibo/$id'
     | '/api/public/payments/webhook'
   id:
     | '__root__'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/alunos/$id_/anamnese'
     | '/alunos/$id_/prontuario'
     | '/alunos/$id_/relatorio'
+    | '/financeiro_/recibo/$id'
     | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
@@ -359,6 +371,7 @@ export interface RootRouteChildren {
   RelatoriosRoute: typeof RelatoriosRoute
   UsuariosRoute: typeof UsuariosRoute
   PlataformaAcessosRoute: typeof PlataformaAcessosRoute
+  FinanceiroReciboIdRoute: typeof FinanceiroReciboIdRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
@@ -546,6 +559,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlunosIdRelatorioRouteImport
       parentRoute: typeof AlunosRoute
     }
+    '/financeiro_/recibo/$id': {
+      id: '/financeiro_/recibo/$id'
+      path: '/financeiro/recibo/$id'
+      fullPath: '/financeiro/recibo/$id'
+      preLoaderRoute: typeof FinanceiroReciboIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -626,6 +646,7 @@ const rootRouteChildren: RootRouteChildren = {
   RelatoriosRoute: RelatoriosRoute,
   UsuariosRoute: UsuariosRoute,
   PlataformaAcessosRoute: PlataformaAcessosRoute,
+  FinanceiroReciboIdRoute: FinanceiroReciboIdRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport

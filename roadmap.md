@@ -1,5 +1,14 @@
 # Primeira entrega
 
+## Fase 3 — Comunicação e financeiro (dez/2026)
+- [x] Recibo de pagamento com valor por extenso, para imprimir ou salvar em PDF (só cobrança paga)
+- [x] Financeiro: lembrete de cobrança e aviso de recebimento por WhatsApp com um clique
+- [x] Conferido no navegador (Clínica Piloto, administrador de teste): lista, recibo, cobrança em aberto sem recibo, celular; 215 testes
+- [ ] Abrir o WhatsApp com a mensagem pronta em um aluno com telefone válido (os fictícios da Piloto não têm)
+- [ ] Guardar o cadastro da clínica no Cloud (hoje fica só no navegador; o recibo usa esses dados)
+- [ ] CPF do responsável no cadastro do aluno, para constar no recibo
+- [ ] Assistente Meta: aguarda a configuração do cadastro incorporado (config_id) na aplicação da Plena
+
 ## Modelos por especialidade (dez/2026)
 - [x] Modelos padrão de anamnese e de evolução para as 6 especialidades
 - [x] Configurações > Modelos: perguntas de texto, uma opção ou várias opções, por clínica; restaurar padrão

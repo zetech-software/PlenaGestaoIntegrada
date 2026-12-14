@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
-import { Wallet } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { MessageCircle, Receipt, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -11,6 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useAudit } from "@/hooks/use-audit";
+import { useClinic } from "@/hooks/use-clinic";
 import { useFinance } from "@/hooks/use-finance";
 import { useStudents } from "@/hooks/use-students";
 import { clinicalToday } from "@/services/clinical-date";
@@ -21,6 +22,11 @@ import {
   parseBRL,
   summarize,
 } from "@/services/finance-service";
+import {
+  chargeReminderMessage,
+  paymentReceivedMessage,
+  whatsappLink,
+} from "@/services/reminder-service";
 import { formatDate } from "@/services/student-service";
 import { paymentMethods, type ChargeDisplayStatus, type PaymentMethod } from "@/types/finance";
 import { DemoFooter } from "@/components/neuro/student-ui";
@@ -72,6 +78,7 @@ const monthNames = [
 
 function FinancePage() {
   const { students } = useStudents();
+  const { clinic } = useClinic();
   const { log } = useAudit();
   const { charges, isLoading, create, markPaid, cancel } = useFinance();
   const [filter, setFilter] = useState<ChargeDisplayStatus | "Todas">("Todas");
@@ -237,8 +244,27 @@ function FinancePage() {
         ) : null}
         {(isLoading ? [] : rows).map((charge) => {
           const status = displayStatus(charge);
+          const student = students.find((s) => s.id === charge.studentId);
+          const base = {
+            guardian: student?.guardian ?? "",
+            studentFirstName: student?.name.split(" ")[0] ?? "",
+            description: charge.description,
+            amountCents: charge.amountCents,
+            clinicName: clinic.name,
+          };
+          const message =
+            charge.status === "Em aberto"
+              ? chargeReminderMessage({
+                  ...base,
+                  dueDate: charge.dueDate,
+                  overdue: status === "Atrasado",
+                })
+              : charge.status === "Pago" && charge.paidOn
+                ? paymentReceivedMessage({ ...base, paidOn: charge.paidOn })
+                : null;
+          const whatsapp = message && student ? whatsappLink(student.phone, message) : null;
           return (
-            <div className="appointment" key={charge.id}>
+            <div className="appointment finance-row" key={charge.id}>
               <div className="appointment-info">
                 <strong>{nameOf(charge.studentId)}</strong>
                 <small>
@@ -276,6 +302,34 @@ function FinancePage() {
                     Cancelar
                   </Button>
                 </>
+              ) : null}
+              {charge.status === "Pago" ? (
+                <Button variant="outline" size="sm" asChild>
+                  <Link to="/financeiro/recibo/$id" params={{ id: charge.id }}>
+                    <Receipt /> Recibo
+                  </Link>
+                </Button>
+              ) : null}
+              {message ? (
+                whatsapp ? (
+                  <Button variant="outline" size="sm" asChild>
+                    <a
+                      href={whatsapp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${charge.status === "Pago" ? "Avisar recebimento" : "Lembrar cobrança"} de ${nameOf(charge.studentId)} por WhatsApp`}
+                    >
+                      <MessageCircle /> {charge.status === "Pago" ? "Avisar" : "Lembrar"}
+                    </a>
+                  </Button>
+                ) : (
+                  <span
+                    className="status muted"
+                    title="Telefone do responsável inválido ou não informado"
+                  >
+                    Sem telefone
+                  </span>
+                )
               ) : null}
             </div>
           );

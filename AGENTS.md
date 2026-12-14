@@ -65,4 +65,5 @@ use the editor.
 - Operator temp passwords only before first sign-in.
 - `package_hours` is staff-only by DB trigger.
 - `access_events`: written by `record_access`, read only via operator-only `access_report`.
-- Specialty templates: clinic overrides in `clinical_templates` (staff write), else code defaults; answers snapshot the question label so history survives edits.
+- Specialty templates: `clinical_templates` overrides code defaults; answers snapshot question labels.
+- Receipts render from paid charges; no stored copy.
