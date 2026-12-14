@@ -19,6 +19,7 @@ import { formatCpf } from "@/services/cpf";
 import { ActivitySuggestions } from "@/components/neuro/activity-suggestions";
 import { EmergencyBadge, GuardianCpfButton, HealthSection, PackageSection, PhotoButton } from "@/components/neuro/student-care";
 import { ConsentSection } from "@/components/neuro/consent-section";
+import { FamilyAccessSection } from "@/components/neuro/family-access-section";
 import { ExportDataButton } from "@/components/neuro/export-data-button";
 import { useAuditView } from "@/hooks/use-audit";
 import { useConsents } from "@/hooks/use-consents";
@@ -188,6 +189,7 @@ function StudentProfile() {
         </div>
       ) : null}
       <ConsentSection student={student} />
+      <FamilyAccessSection student={student} />
       <ActivitySuggestions student={student} />
       <p className="print-footer">
         Plena Gestão Integrada · Ficha cadastral do aluno.

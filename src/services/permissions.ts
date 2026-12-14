@@ -50,6 +50,14 @@ export function canSeeStudent(role: AppRole | null, assigned: string[], studentI
 export function canManageConsent(role: AppRole | null) {
   return role === "admin" || role === "clinica";
 }
+/** Liberar ou retirar o acesso do responsável ao Portal da Família é um ato administrativo. */
+export function canManageFamilyAccess(role: AppRole | null) {
+  return role === "admin" || role === "clinica";
+}
+/** Só entra no Portal da Família quem não tem perfil na equipe e tem aluno vinculado como responsável. */
+export function isFamilyAccount(role: AppRole | null, guardian: boolean) {
+  return role === null && guardian;
+}
 /** Horas contratadas são um dado comercial: só administração e clínica alteram (o banco também recusa). */
 export function canEditPackage(role: AppRole | null) {
   return role === "admin" || role === "clinica";

@@ -57,13 +57,15 @@ use the editor.
 - Store photo paths and attachment metadata in Cloud; private files use tenant/student/random-name paths and authenticated downloads checked against current assignment-based RLS, never bearer signed links, so revoked access cannot fetch more files. Derive package balances from persisted Realizado session durations to avoid duplicate debits. The school history export never includes clinical observations.
 
 - Use session_reservations as a trigger-maintained calendar occupancy ledger for both therapists; exclusion constraints prevent concurrent bookings even for appointments hidden by RLS.
-- Seed fictitious clinical data only in migrations for the designated demonstration tenant; never copy fixtures into new clients or seed on page load.
+- Seed fictitious data only in migrations for the demonstration tenant; never on page load or into new clients.
 
 - Waitlist scheduling RPC saves sessions and completes the entry in one transaction.
 - Session status changes append immutable attendance events by DB trigger, shown apart from clinical evolution.
 - Student links need an active terapeuta role.
 - Operator temp passwords only before first sign-in.
 - `package_hours` is staff-only by DB trigger.
-- `access_events`: written by `record_access`, read only via operator-only `access_report`.
+- `access_events`: read only via operator-only `access_report`.
 - Specialty templates: `clinical_templates` overrides code defaults; answers snapshot question labels.
 - Receipts render from paid charges; no stored copy.
+- Guardians: no tenant/role; read only via `family_portal()`; never widen clinic RLS.
+- Manifest-only install; no service worker.

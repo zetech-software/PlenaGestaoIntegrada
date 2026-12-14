@@ -1,10 +1,14 @@
 # Primeira entrega
 
 ## Fase 4 — Portal da Família e app no celular (dez/2026)
-- [ ] CPF do responsável no cadastro do aluno (opcional, validado) e no recibo
-- [ ] Respostas de anamnese e evolução nos relatórios para pais e escola, conforme consentimento
-- [ ] App instalável na tela inicial do celular (sem modo offline)
-- [ ] Portal da Família: conta criada pela clínica (e-mail e senha); responsável vê próximos atendimentos, cobranças e recibos, relatório para a família e plano com metas (definido pelo usuário)
+- [x] CPF do responsável no cadastro do aluno (opcional, validado na tela e no banco) e no recibo
+- [x] Respostas de anamnese e evolução nos relatórios para pais e escola: família exige consentimento de tratamento; escola, o de compartilhamento
+- [x] App instalável na tela inicial do celular (sem modo offline)
+- [x] Portal da Família: conta criada pela clínica (e-mail e senha); responsável vê próximos atendimentos, cobranças e recibos, relatório para a família e plano com metas
+- [x] Conferido no navegador (Clínica Piloto, contas de teste): CPF inválido recusado, recibo com CPF, relatórios com e sem consentimento, liberar e remover acesso, portal no computador e no celular; responsável não lê tabelas da clínica; 238 testes; dados de teste removidos
+- [ ] Conferir a instalação do app em um celular real, no endereço publicado
+- [ ] Portal: responsável com dois filhos e reaproveitamento de conta já existente (regras prontas, não reexecutadas)
+- [ ] Portal: troca de senha pelo próprio responsável (hoje a clínica remove e cria o acesso de novo)
 
 ## Fase 3 — Comunicação e financeiro (dez/2026)
 - [x] Recibo de pagamento com valor por extenso, para imprimir ou salvar em PDF (só cobrança paga)
@@ -13,7 +17,6 @@
 - [ ] Abrir o WhatsApp com a mensagem pronta em um aluno com telefone válido (os fictícios da Piloto não têm)
 - [x] Guardar o cadastro fiscal da clínica no Cloud e usar os mesmos dados nos recibos em qualquer dispositivo
 - [x] Conferido como perfil Clínica: gravação, recarga, recibo em duas sessões independentes e tela no celular; segunda clínica não lê nem altera dados da primeira; 222 testes passaram; dados fictícios de teste removidos
-- [ ] CPF do responsável no cadastro do aluno, para constar no recibo
 - [ ] Assistente Meta: aguarda a configuração do cadastro incorporado (config_id) na aplicação da Plena
 
 ## Modelos por especialidade (dez/2026)
@@ -22,7 +25,6 @@
 - [x] Anamnese e registro de sessão usam o modelo da especialidade; respostas guardam a pergunta do dia
 - [x] Conferido no navegador (Clínica Piloto, administrador de teste): configurar, registrar sessão, recarregar, restaurar; celular sem corte
 - [ ] Conferir como terapeuta (só leitura dos modelos) e em uma segunda clínica (regras no banco, não reexecutadas)
-- [ ] Respostas dos modelos nos relatórios para pais e escola (hoje não aparecem)
 
 ## Fechamento do núcleo — persistência (dez/2026)
 - [x] Planos de intervenção (PEI/PTI) e metas gravados permanentemente, plano e metas em uma única gravação

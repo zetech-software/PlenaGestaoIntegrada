@@ -5,12 +5,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { recordAccess } from "@/services/access-report";
+import { isGuardianAccount } from "@/services/family-portal";
 import { primaryRole, type AppRole } from "@/services/permissions";
 interface Ctx {
   session: Session | null;
   ready: boolean;
   role: AppRole | null;
   assigned: string[];
+  /** Conta de responsável (Portal da Família): sem perfil na equipe e com aluno vinculado. */
+  guardian: boolean;
   /** Chegou pelo link de troca de senha enviado ao próprio e-mail: precisa definir a nova senha. */
   recovering: boolean;
   finishRecovery: () => void;
@@ -28,19 +31,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [role, setRole] = useState<AppRole | null>(null);
   const [assigned, setAssigned] = useState<string[]>([]);
+  const [guardian, setGuardian] = useState(false);
   const [recovering, setRecovering] = useState(arrivedByRecoveryLink);
   const userId = session?.user.id;
   const reloadAccess = useCallback(async () => {
     if (!userId) {
       setRole(null);
       setAssigned([]);
+      setGuardian(false);
       return;
     }
     const [roles, links] = await Promise.all([
       supabase.from("user_roles").select("role").eq("user_id", userId),
       supabase.from("student_assignments").select("student_id, student_ref").eq("user_id", userId),
     ]);
-    setRole(primaryRole((roles.data ?? []).map((r) => r.role)));
+    const primary = primaryRole((roles.data ?? []).map((r) => r.role));
+    setGuardian(primary === null ? await isGuardianAccount(userId) : false);
+    setRole(primary);
     setAssigned((links.data ?? []).map((l) => l.student_ref ?? l.student_id));
   }, [userId]);
   useEffect(() => {
@@ -69,6 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ready,
         role,
         assigned,
+        guardian,
         recovering,
         finishRecovery: () => setRecovering(false),
         reloadAccess,
@@ -80,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setSession(null);
           setRole(null);
           setAssigned([]);
+          setGuardian(false);
           await navigate({ to: "/", replace: true });
         },
       }}

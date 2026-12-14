@@ -394,6 +394,50 @@ export type Database = {
           },
         ]
       }
+      guardian_links: {
+        Row: {
+          created_at: string
+          student_id: string
+          tenant_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          student_id: string
+          tenant_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          student_id?: string
+          tenant_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guardian_links_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guardian_links_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guardian_links_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       intervention_plans: {
         Row: {
           created_at: string
@@ -1395,6 +1439,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      family_portal: { Args: Record<PropertyKey, never>; Returns: Json }
       has_active_consent: {
         Args: { _purpose: string; _student_id: string }
         Returns: boolean
@@ -1447,6 +1492,15 @@ export type Database = {
         }
       }
       staff_sees_member: { Args: { _user_id: string }; Returns: boolean }
+      student_guardians: {
+        Args: { _student_id: string }
+        Returns: {
+          created_at: string
+          email: string
+          full_name: string
+          user_id: string
+        }[]
+      }
       tenant_is_active: { Args: Record<PropertyKey, never>; Returns: boolean }
       tenant_seat_usage: {
         Args: Record<PropertyKey, never>

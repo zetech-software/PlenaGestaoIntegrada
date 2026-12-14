@@ -225,6 +225,20 @@
       "when": 1797213452644,
       "tag": "0031_student_guardian_cpf",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797213679462,
+      "tag": "0032_family_portal",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797213868565,
+      "tag": "0033_access_report_without_guardians",
+      "breakpoints": true
     }
   ]
 }

@@ -13,6 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppLayout } from "@/components/neuro/app-layout";
+import { FamilyPortal } from "@/components/neuro/family-portal";
+import { isFamilyAccount } from "@/services/permissions";
 import { StudentsProvider } from "@/hooks/use-students";
 import { SessionsProvider } from "@/hooks/use-sessions";
 import { RecordsProvider } from "@/hooks/use-records";
@@ -158,6 +160,18 @@ function RootComponent() {
       <Toaster />
       <AuthProvider>
         <AuthGate>
+          <Workspace />
+        </AuthGate>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+/** Responsável vê só o Portal da Família; a equipe recebe o espaço da clínica com os dados dela. */
+function Workspace() {
+  const { role, guardian } = useAuth();
+  if (isFamilyAccount(role, guardian)) return <FamilyPortal />;
+  return (
           <TenantsProvider>
             <AuditProvider>
               <StudentsProvider>
@@ -179,9 +193,6 @@ function RootComponent() {
               </StudentsProvider>
             </AuditProvider>
           </TenantsProvider>
-        </AuthGate>
-      </AuthProvider>
-    </QueryClientProvider>
   );
 }
 
