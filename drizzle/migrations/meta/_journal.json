@@ -267,6 +267,20 @@
       "when": 1797215610367,
       "tag": "0037_verify_paid_period_and_billing_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797358619193,
+      "tag": "0038_require_current_role_for_schedule_blocks",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1797358650022,
+      "tag": "0039_cache_schedule_block_role_checks",
+      "breakpoints": true
     }
   ]
 }

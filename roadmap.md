@@ -52,6 +52,9 @@
 - [ ] Lembretes automáticos: aguardam autorização e configuração Meta por clínica
 
 ## Alertas de segurança selecionados
+- [x] Travas da agenda exigem perfil clínico atual para leitura, criação e remoção, além do isolamento por clínica
+- [x] Teste isolado das políticas reais: perfis atuais, isolamento, operador sem acesso, revogação de leitura/criação/remoção e preservação dos bloqueios
+- [ ] Decidir se a Plataforma deixa de enviar recuperação de senha em nome do cliente; aguarda confirmação por alterar o fluxo existente
 - [x] Recuperação de senha usa somente o endereço oficial da Plena, sem confiar na origem da solicitação
 - [x] Bloqueio por pagamento pendente somente após o último dia contratado, verificado no banco; portal e regras clínicas compartilham o prazo; renovação permanece disponível
 - [x] Eventos de assinatura não ampliam o prazo sem pagamento confirmado; testes não alteram o acesso real

@@ -1,0 +1,1 @@
+CREATE POLICY blocks_current_clinic_role ON public.schedule_blocks AS RESTRICTIVE FOR ALL TO authenticated USING (public.is_staff() OR public.has_role(auth.uid(), 'terapeuta'::public.app_role)) WITH CHECK (public.is_staff() OR public.has_role(auth.uid(), 'terapeuta'::public.app_role));

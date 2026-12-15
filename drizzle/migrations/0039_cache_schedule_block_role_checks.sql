@@ -1,0 +1,1 @@
+ALTER POLICY blocks_current_clinic_role ON public.schedule_blocks USING ((select public.is_staff()) OR (select public.has_role((select auth.uid()), 'terapeuta'::public.app_role))) WITH CHECK ((select public.is_staff()) OR (select public.has_role((select auth.uid()), 'terapeuta'::public.app_role)));
