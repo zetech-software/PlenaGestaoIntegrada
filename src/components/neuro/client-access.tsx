@@ -4,22 +4,28 @@ import { useMutation } from "@tanstack/react-query";
 import { Copy, KeyRound, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { resetTenantOwnerPassword } from "@/lib/tenants.functions";
-import { accessMessage, whatsappDigits, whatsappLink } from "@/services/access-share";
+import {
+  accessMessage,
+  recoveryGuidance,
+  whatsappDigits,
+  whatsappLink,
+} from "@/services/access-share";
 import type { Tenant } from "@/types/tenant";
 
 export function ClientAccess({ tenant }: { tenant: Tenant }) {
   const reset = useServerFn(resetTenantOwnerPassword);
   const [result, setResult] = useState<{ email: string; password: string } | null>(null);
   const [error, setError] = useState("");
-  const [mailedTo, setMailedTo] = useState("");
+  const [inUse, setInUse] = useState(false);
   const [copied, setCopied] = useState(false);
   const mutation = useMutation({
     mutationFn: () => reset({ data: { tenantId: tenant.id } }),
     onSuccess: (r) => {
-      if (r.emailSent) {
+      if (r.inUse) {
         setError("");
         setResult(null);
-        setMailedTo(r.email ?? tenant.ownerEmail);
+        setCopied(false);
+        setInUse(true);
         return;
       }
       if (r.error || !r.password) {
@@ -27,20 +33,24 @@ export function ClientAccess({ tenant }: { tenant: Tenant }) {
         return;
       }
       setError("");
-      setMailedTo("");
+      setInUse(false);
+      setCopied(false);
       setResult({ email: r.email ?? tenant.ownerEmail, password: r.password });
     },
     onError: () => setError("Não foi possível gerar a senha."),
   });
+  const loginUrl = typeof window === "undefined" ? "" : window.location.origin;
   const message = result
     ? accessMessage({
         ownerName: tenant.ownerName,
         clientName: tenant.name,
         email: result.email,
         password: result.password,
-        loginUrl: typeof window === "undefined" ? "" : window.location.origin,
+        loginUrl,
       })
-    : "";
+    : inUse
+      ? recoveryGuidance({ ownerName: tenant.ownerName, loginUrl })
+      : "";
   const hasPhone = whatsappDigits(tenant.phone).length >= 12;
 
   return (
@@ -48,13 +58,13 @@ export function ClientAccess({ tenant }: { tenant: Tenant }) {
       <p className="mb-2">
         Primeiro acesso: gere uma senha temporária para <strong>{tenant.ownerEmail}</strong> e
         envie por WhatsApp. Se o responsável já entrou no sistema, a senha dele não é alterada: ele
-        recebe no próprio e-mail o link para criar uma nova.
+        mesmo pede a troca em “Esqueci minha senha”, na tela de entrada.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
           <KeyRound size={15} /> {mutation.isPending ? "Gerando..." : "Gerar acesso"}
         </Button>
-        {result ? (
+        {message ? (
           <>
             <Button
               size="sm"
@@ -81,10 +91,11 @@ export function ClientAccess({ tenant }: { tenant: Tenant }) {
           {hasPhone ? "" : " · Cadastre o telefone do cliente para enviar por WhatsApp."}
         </p>
       ) : null}
-      {mailedTo ? (
+      {inUse ? (
         <p className="mt-2" role="status">
-          Esta conta já está em uso. Enviamos para <strong>{mailedTo}</strong> o link para criar uma
-          nova senha; a senha atual continua valendo até ele concluir a troca.
+          Esta conta já está em uso, então nada foi alterado nem enviado. Oriente o responsável a
+          usar “Esqueci minha senha” na tela de entrada
+          {hasPhone ? "." : "; cadastre o telefone do cliente para enviar a orientação por WhatsApp."}
         </p>
       ) : null}
       {error ? (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessDelivery, recoveryRedirect } from "@/services/access-share";
+import { accessDelivery, recoveryGuidance } from "@/services/access-share";
 import { canEditPackage } from "@/services/permissions";
 
 describe("acesso do responsável pelo operador", () => {
@@ -7,26 +7,18 @@ describe("acesso do responsável pelo operador", () => {
     expect(accessDelivery(null)).toBe("temporary");
     expect(accessDelivery(undefined)).toBe("temporary");
   });
-  it("conta em uso recebe a troca no próprio e-mail, sem alterar a senha", () => {
-    expect(accessDelivery("2026-12-01T10:00:00Z")).toBe("email");
+  it("conta em uso não recebe senha nem e-mail do operador: o próprio responsável pede a troca", () => {
+    expect(accessDelivery("2026-12-01T10:00:00Z")).toBe("self");
   });
-  it("o link do e-mail sempre retorna ao endereço oficial, independentemente da origem", () => {
-    const origins = [
-      "https://outro-projeto.lovable.app",
-      "https://id-preview--x.lovable.app",
-      "https://evil.example",
-      "https://plenagestaointegrada.lovable.app.evil.example",
-      "https://plenagestaointegrada.lovable.app:8443",
-      "http://plenagestaointegrada.lovable.app",
-      "https://plenagestaointegrada.lovable.app",
-    ];
-    for (const origin of origins) {
-      // Reproduz argumentos extras de uma chamada direta: nenhum deles é usado.
-      expect(Reflect.apply(recoveryRedirect, undefined, [origin, "https://evil.example"])).toBe(
-        "https://plenagestaointegrada.lovable.app",
-      );
-    }
-    expect(recoveryRedirect()).toBe("https://plenagestaointegrada.lovable.app");
+  it("a orientação enviada pelo operador não carrega senha nem link de troca", () => {
+    const text = recoveryGuidance({
+      ownerName: "Helaine Nascimento",
+      loginUrl: "https://plenagestaointegrada.lovable.app",
+    });
+    expect(text).toContain("Olá, Helaine!");
+    expect(text).toContain("Esqueci minha senha");
+    expect(text).not.toMatch(/senha temporária/i);
+    expect(text).not.toMatch(/type=recovery|token/i);
   });
 });
 

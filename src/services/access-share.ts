@@ -32,13 +32,22 @@ export function whatsappLink(phone: string, message: string): string {
 
 /**
  * Senha temporária só existe para o primeiro acesso. Depois que o responsável já entrou,
- * a troca de senha vai somente para o e-mail dele: o operador nunca define a senha de uma conta em uso.
+ * o operador não define a senha nem dispara e-mail: o próprio responsável pede a troca na tela de entrada.
  */
-export function accessDelivery(lastSignInAt: string | null | undefined): "temporary" | "email" {
-  return lastSignInAt ? "email" : "temporary";
+export function accessDelivery(lastSignInAt: string | null | undefined): "temporary" | "self" {
+  return lastSignInAt ? "self" : "temporary";
 }
 
-/** Destino fixo: nenhum cabeçalho ou endereço enviado pelo solicitante participa do link. */
-export function recoveryRedirect(): string {
-  return "https://plenagestaointegrada.lovable.app";
+/** Orientação que o operador envia a quem já usa a conta: sem senha e sem link de troca. */
+export function recoveryGuidance(input: { ownerName: string; loginUrl: string }): string {
+  const first = input.ownerName.trim().split(/\s+/)[0] || "Olá";
+  return [
+    `Olá, ${first}! Para criar uma nova senha na Plena Gestão Integrada:`,
+    "",
+    `1. Abra ${input.loginUrl}`,
+    '2. Toque em "Esqueci minha senha" e informe o seu e-mail.',
+    "3. Abra o link que chegar no seu e-mail e escolha a nova senha.",
+    "",
+    "A senha atual continua valendo até você concluir a troca.",
+  ].join("\n");
 }

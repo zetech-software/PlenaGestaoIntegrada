@@ -62,7 +62,7 @@ use the editor.
 - Waitlist scheduling RPC saves sessions and completes the entry in one transaction.
 - Session status changes append immutable attendance events by DB trigger, shown apart from clinical evolution.
 - Student links need an active terapeuta role.
-- Operator temp passwords only before first sign-in.
+- Operator temp passwords only before first sign-in; operator never triggers auth emails.
 - `package_hours` is staff-only by DB trigger.
 - `access_events`: read only via operator-only `access_report`.
 - `clinical_templates` overrides code defaults; answers snapshot labels.

@@ -9,6 +9,22 @@ export function LoginScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [sending, setSending] = useState(false);
+  const forgot = async () => {
+    const address = email.trim();
+    setNotice("");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) {
+      setError("Informe o seu e-mail para receber o link de troca de senha.");
+      return;
+    }
+    setError("");
+    setSending(true);
+    await supabase.auth.resetPasswordForEmail(address, { redirectTo: window.location.origin });
+    setSending(false);
+    // Mesma resposta para qualquer endereço: a tela não revela quais e-mails têm conta.
+    setNotice("Se este e-mail tiver uma conta, o link para criar uma nova senha foi enviado.");
+  };
   return (
     <main className="login-shell">
       <div className="login-card">
@@ -66,8 +82,16 @@ export function LoginScreen() {
               {error}
             </p>
           ) : null}
+          {notice ? (
+            <p className="text-sm text-muted-foreground" role="status">
+              {notice}
+            </p>
+          ) : null}
           <Button type="submit" disabled={busy}>
             {busy ? "Entrando..." : "Entrar"}
+          </Button>
+          <Button type="button" variant="link" disabled={sending} onClick={() => void forgot()}>
+            {sending ? "Enviando..." : "Esqueci minha senha"}
           </Button>
         </form>
       </div>
