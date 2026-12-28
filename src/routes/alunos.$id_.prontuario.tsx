@@ -61,7 +61,13 @@ function RecordPage() {
   const { log } = useAudit();
   useAuditView("prontuario", id);
   const { students, isLoading: studentsLoading } = useStudents();
-  const { anamneses, records, isLoading: recordsLoading, addRecord, setFamilyObservations } = useRecords();
+  const {
+    anamneses,
+    records,
+    isLoading: recordsLoading,
+    addRecord,
+    setFamilyObservations,
+  } = useRecords();
   const { role } = useAuth();
   const canApprove = canApproveFamilyObservations(role);
   const [sharing, setSharing] = useState<string | null>(null);
@@ -101,7 +107,6 @@ function RecordPage() {
     ...list.map((r) => r.date),
     ...anamneses.filter((a) => a.studentId === id).map((a) => a.updatedAt),
   ]);
-
 
   return (
     <main className="page">
@@ -326,8 +331,19 @@ function RecordPage() {
                             setSharing(r.id);
                             void setFamilyObservations(r.id, approved)
                               .then(() => {
-                                log("editou", "prontuario", id, approved ? "observações liberadas para a família" : "observações retiradas do portal");
-                                toast.success(approved ? "Observações liberadas para a família." : "Observações retiradas do portal.");
+                                log(
+                                  "editou",
+                                  "prontuario",
+                                  id,
+                                  approved
+                                    ? "observações liberadas para a família"
+                                    : "observações retiradas do portal",
+                                );
+                                toast.success(
+                                  approved
+                                    ? "Observações liberadas para a família."
+                                    : "Observações retiradas do portal.",
+                                );
                               })
                               .catch((e: Error) => toast.error(e.message))
                               .finally(() => setSharing(null));

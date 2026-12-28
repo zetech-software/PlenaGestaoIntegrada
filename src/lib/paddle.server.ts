@@ -14,10 +14,17 @@ export function getPaddleClient(env: PaddleEnv): Paddle {
   const connectionApiKey = getConnectionApiKey(env);
   return new Paddle(connectionApiKey, {
     environment: GATEWAY_BASE_URL as unknown as Environment,
-    customHeaders: { "X-Connection-Api-Key": connectionApiKey, "Lovable-API-Key": getEnv("LOVABLE_API_KEY") },
+    customHeaders: {
+      "X-Connection-Api-Key": connectionApiKey,
+      "Lovable-API-Key": getEnv("LOVABLE_API_KEY"),
+    },
   });
 }
-export async function gatewayFetch(env: PaddleEnv, path: string, init?: RequestInit): Promise<Response> {
+export async function gatewayFetch(
+  env: PaddleEnv,
+  path: string,
+  init?: RequestInit,
+): Promise<Response> {
   return fetch(`${GATEWAY_BASE_URL}${path}`, {
     ...init,
     headers: {
@@ -29,7 +36,9 @@ export async function gatewayFetch(env: PaddleEnv, path: string, init?: RequestI
   });
 }
 export function getWebhookSecret(env: PaddleEnv): string {
-  return env === "sandbox" ? getEnv("PAYMENTS_SANDBOX_WEBHOOK_SECRET") : getEnv("PAYMENTS_LIVE_WEBHOOK_SECRET");
+  return env === "sandbox"
+    ? getEnv("PAYMENTS_SANDBOX_WEBHOOK_SECRET")
+    : getEnv("PAYMENTS_LIVE_WEBHOOK_SECRET");
 }
 export async function verifyWebhook(req: Request, env: PaddleEnv) {
   const signature = req.headers.get("paddle-signature");

@@ -128,12 +128,7 @@ function NewStudent() {
           </h2>
           <p>Informações de identificação · Campos com * são obrigatórios</p>
           <div className="form-grid">
-            <Field
-              label="Nome completo"
-              name="name"
-              required
-              placeholder="Ex.: João Silva"
-            />
+            <Field label="Nome completo" name="name" required placeholder="Ex.: João Silva" />
             <Field label="Data de nascimento" name="birthDate" type="date" required />
             <div className="form-field">
               <label htmlFor="student-status">Status</label>

@@ -17,7 +17,13 @@ import { PrintBrandMark } from "@/components/neuro/print-ui";
 import { formatDate, studentAge } from "@/services/student-service";
 import { formatCpf } from "@/services/cpf";
 import { ActivitySuggestions } from "@/components/neuro/activity-suggestions";
-import { EmergencyBadge, GuardianCpfButton, HealthSection, PackageSection, PhotoButton } from "@/components/neuro/student-care";
+import {
+  EmergencyBadge,
+  GuardianCpfButton,
+  HealthSection,
+  PackageSection,
+  PhotoButton,
+} from "@/components/neuro/student-care";
 import { ConsentSection } from "@/components/neuro/consent-section";
 import { FamilyAccessSection } from "@/components/neuro/family-access-section";
 import { ExportDataButton } from "@/components/neuro/export-data-button";
@@ -191,9 +197,7 @@ function StudentProfile() {
       <ConsentSection student={student} />
       <FamilyAccessSection student={student} />
       <ActivitySuggestions student={student} />
-      <p className="print-footer">
-        Plena Gestão Integrada · Ficha cadastral do aluno.
-      </p>
+      <p className="print-footer">Plena Gestão Integrada · Ficha cadastral do aluno.</p>
       <DemoFooter />
     </main>
   );

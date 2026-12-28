@@ -348,33 +348,33 @@ export function PackageSection({ student }: { student: Student }) {
         <p className="profile-note">Sem pacote contratado.</p>
       )}
       {canEdit ? (
-      <form
-        className="mt-3 flex flex-wrap items-end gap-2 no-print"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const n = Number(hours.replace(",", "."));
-          void updateStudent(student.id, {
-            packageHours: Number.isFinite(n) && n > 0 ? Math.min(n, 500) : undefined,
-          })
-            .then(() => toast.success("Pacote salvo."))
-            .catch((e: Error) => toast.error(e.message));
-        }}
-      >
-        <div className="form-field">
-          <label htmlFor="pkg-hours">Horas contratadas</label>
-          <Input
-            id="pkg-hours"
-            inputMode="decimal"
-            placeholder="ex.: 12 ou 24"
-            className="w-32 bg-card"
-            value={hours}
-            onChange={(e) => setHours(e.target.value)}
-          />
-        </div>
-        <Button type="submit" variant="outline">
-          Salvar pacote
-        </Button>
-      </form>
+        <form
+          className="mt-3 flex flex-wrap items-end gap-2 no-print"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const n = Number(hours.replace(",", "."));
+            void updateStudent(student.id, {
+              packageHours: Number.isFinite(n) && n > 0 ? Math.min(n, 500) : undefined,
+            })
+              .then(() => toast.success("Pacote salvo."))
+              .catch((e: Error) => toast.error(e.message));
+          }}
+        >
+          <div className="form-field">
+            <label htmlFor="pkg-hours">Horas contratadas</label>
+            <Input
+              id="pkg-hours"
+              inputMode="decimal"
+              placeholder="ex.: 12 ou 24"
+              className="w-32 bg-card"
+              value={hours}
+              onChange={(e) => setHours(e.target.value)}
+            />
+          </div>
+          <Button type="submit" variant="outline">
+            Salvar pacote
+          </Button>
+        </form>
       ) : (
         <p className="profile-note no-print">
           As horas contratadas são alteradas pela administração da clínica.

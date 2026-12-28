@@ -106,7 +106,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
                   onClick={() => setMobileOpen(false)}
                 >
                   <LayoutDashboard />
-                  <span className="nav-text">{role === "terapeuta" ? "Meu painel" : "Dashboard"}</span>
+                  <span className="nav-text">
+                    {role === "terapeuta" ? "Meu painel" : "Dashboard"}
+                  </span>
                 </Link>
                 <Link
                   to="/alunos"
@@ -292,7 +294,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
                                 ? "Usuários"
                                 : isSettings
                                   ? "Configurações"
-                                  : role === "terapeuta" ? "Meu painel" : "Visão geral"}
+                                  : role === "terapeuta"
+                                    ? "Meu painel"
+                                    : "Visão geral"}
             </span>
           </div>
           <div className="topbar-right">
@@ -354,7 +358,11 @@ export function AppLayout({ children }: { children: ReactNode }) {
             </div>
           </main>
         )}
-        {accountError ? <p role="alert" className="px-6 py-3 text-destructive">{accountError}</p> : null}
+        {accountError ? (
+          <p role="alert" className="px-6 py-3 text-destructive">
+            {accountError}
+          </p>
+        ) : null}
       </div>
     </div>
   );

@@ -31,7 +31,9 @@ export function MaskedInput({ value, mask, onValueChange, ...props }: MaskedInpu
       value={maskInput(value, mask)}
       onChange={(event) => {
         const input = event.currentTarget;
-        const count = input.value.slice(0, input.selectionStart ?? input.value.length).replace(/\D/g, "").length;
+        const count = input.value
+          .slice(0, input.selectionStart ?? input.value.length)
+          .replace(/\D/g, "").length;
         update(input, input.value, count);
       }}
       onKeyDown={(event) => {

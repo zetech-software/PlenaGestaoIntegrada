@@ -28,7 +28,11 @@ export function TemplateFields({
             />
           );
         const toggle = (option: string) => {
-          if (current.includes(option)) onChange(f.id, current.filter((o) => o !== option));
+          if (current.includes(option))
+            onChange(
+              f.id,
+              current.filter((o) => o !== option),
+            );
           else onChange(f.id, f.type === "escolha" ? [option] : [...current, option]);
         };
         return (

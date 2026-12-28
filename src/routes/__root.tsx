@@ -175,27 +175,27 @@ function Workspace() {
   const { role, guardian } = useAuth();
   if (isFamilyAccount(role, guardian)) return <FamilyPortal />;
   return (
-          <TenantsProvider>
-            <AuditProvider>
-              <StudentsProvider>
-                <ConsentsProvider>
-                  <WaitlistProvider>
-                    <FinanceProvider>
-                      <SessionsProvider>
-                        <RecordsProvider>
-                          <PlansProvider>
-                            <AppLayout>
-                              <Outlet />
-                            </AppLayout>
-                          </PlansProvider>
-                        </RecordsProvider>
-                      </SessionsProvider>
-                    </FinanceProvider>
-                  </WaitlistProvider>
-                </ConsentsProvider>
-              </StudentsProvider>
-            </AuditProvider>
-          </TenantsProvider>
+    <TenantsProvider>
+      <AuditProvider>
+        <StudentsProvider>
+          <ConsentsProvider>
+            <WaitlistProvider>
+              <FinanceProvider>
+                <SessionsProvider>
+                  <RecordsProvider>
+                    <PlansProvider>
+                      <AppLayout>
+                        <Outlet />
+                      </AppLayout>
+                    </PlansProvider>
+                  </RecordsProvider>
+                </SessionsProvider>
+              </FinanceProvider>
+            </WaitlistProvider>
+          </ConsentsProvider>
+        </StudentsProvider>
+      </AuditProvider>
+    </TenantsProvider>
   );
 }
 
@@ -204,5 +204,9 @@ function AuthGate({ children }: { children: ReactNode }) {
   if (!ready) return <div className="login-shell" aria-busy="true" />;
   if (!session) return <LoginScreen />;
   if (recovering) return <NewPasswordScreen onDone={finishRecovery} />;
-  return <div key={session.user.id} className="contents">{children}</div>;
+  return (
+    <div key={session.user.id} className="contents">
+      {children}
+    </div>
+  );
 }

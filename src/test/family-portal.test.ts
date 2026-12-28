@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { planProgress, portalAccessMessage, portalFromJson, portalLoginUrl, passwordChangeError, validatePasswordChange } from "@/services/family-portal";
-import { canApproveFamilyObservations, canManageFamilyAccess, isFamilyAccount } from "@/services/permissions";
+import {
+  planProgress,
+  portalAccessMessage,
+  portalFromJson,
+  portalLoginUrl,
+  passwordChangeError,
+  validatePasswordChange,
+} from "@/services/family-portal";
+import {
+  canApproveFamilyObservations,
+  canManageFamilyAccess,
+  isFamilyAccount,
+} from "@/services/permissions";
 import { canShareObservations, DemoRecordService } from "@/services/record-service";
 
 describe("Portal da Família", () => {
@@ -20,21 +31,77 @@ describe("Portal da Família", () => {
   it("lê atendimentos, cobranças, plano e relatório do aluno vinculado", () => {
     const [item] = portalFromJson([
       {
-        id: "s1", name: "Lucas", guardian: "Ana", guardian_cpf: "52998224725", birth_date: "2018-03-02",
-        school: "Escola Sol", grade: "3º ano",
+        id: "s1",
+        name: "Lucas",
+        guardian: "Ana",
+        guardian_cpf: "52998224725",
+        birth_date: "2018-03-02",
+        school: "Escola Sol",
+        grade: "3º ano",
         clinic: { name: "Clínica Piloto", document: "11.222.333/0001-81" },
-        sessions: [{ id: "a", date: "2026-12-20", start: "09:00", duration: 45, type: "Sessão", status: "Confirmado", therapist: "Bia" }],
-        charges: [{ id: "c", description: "Mensalidade", amount_cents: 35000, due_date: "2026-12-10", status: "Pago", paid_on: "2026-12-09", method: "PIX" }],
-        plans: [{ id: "p", kind: "PTI", title: "Plano", specialty: "Psicologia", start_date: "2026-10-01", review_date: "2027-01-01", status: "Ativo", summary: "",
-          goals: [{ id: "g1", description: "Meta 1", deadline: "2026-12-30", progress: 40 }, { id: "g2", description: "Meta 2", deadline: "2026-12-30", progress: 80 }] }],
+        sessions: [
+          {
+            id: "a",
+            date: "2026-12-20",
+            start: "09:00",
+            duration: 45,
+            type: "Sessão",
+            status: "Confirmado",
+            therapist: "Bia",
+          },
+        ],
+        charges: [
+          {
+            id: "c",
+            description: "Mensalidade",
+            amount_cents: 35000,
+            due_date: "2026-12-10",
+            status: "Pago",
+            paid_on: "2026-12-09",
+            method: "PIX",
+          },
+        ],
+        plans: [
+          {
+            id: "p",
+            kind: "PTI",
+            title: "Plano",
+            specialty: "Psicologia",
+            start_date: "2026-10-01",
+            review_date: "2027-01-01",
+            status: "Ativo",
+            summary: "",
+            goals: [
+              { id: "g1", description: "Meta 1", deadline: "2026-12-30", progress: 40 },
+              { id: "g2", description: "Meta 2", deadline: "2026-12-30", progress: 80 },
+            ],
+          },
+        ],
         report_allowed: true,
-        records: [{ id: "r", date: "2026-12-01", specialty: "Psicologia", objectives: "Atenção", activities: "Jogo", observations: "Obs", evolution: "Avançou", next_steps: "Ler", template_answers: [] }],
+        records: [
+          {
+            id: "r",
+            date: "2026-12-01",
+            specialty: "Psicologia",
+            objectives: "Atenção",
+            activities: "Jogo",
+            observations: "Obs",
+            evolution: "Avançou",
+            next_steps: "Ler",
+            template_answers: [],
+          },
+        ],
       },
     ]);
     expect(item?.student.guardianCpf).toBe("52998224725");
     expect(item?.clinic.name).toBe("Clínica Piloto");
     expect(item?.sessions[0]?.therapist).toBe("Bia");
-    expect(item?.charges[0]).toMatchObject({ status: "Pago", paidOn: "2026-12-09", amountCents: 35000, studentId: "s1" });
+    expect(item?.charges[0]).toMatchObject({
+      status: "Pago",
+      paidOn: "2026-12-09",
+      amountCents: 35000,
+      studentId: "s1",
+    });
     expect(item?.plans[0] ? planProgress(item.plans[0]) : -1).toBe(60);
     expect(item?.records[0]?.nextSteps).toBe("Ler");
   });
@@ -46,7 +113,14 @@ describe("Portal da Família", () => {
     expect(portalFromJson([{ name: "sem id" }, "x"])).toEqual([]);
   });
   it("mensagem de acesso leva endereço, e-mail e senha", () => {
-    const m = portalAccessMessage({ guardian: "Ana Paula", studentName: "Lucas", clinicName: "Piloto", email: "ana@example.com", password: "abc12345", loginUrl: "https://x.lovable.app" });
+    const m = portalAccessMessage({
+      guardian: "Ana Paula",
+      studentName: "Lucas",
+      clinicName: "Piloto",
+      email: "ana@example.com",
+      password: "abc12345",
+      loginUrl: "https://x.lovable.app",
+    });
     expect(m).toContain("Olá, Ana!");
     expect(m).toContain("ana@example.com");
     expect(m).toContain("abc12345");
@@ -66,8 +140,22 @@ describe("Portal da Família", () => {
     expect(canApproveFamilyObservations(null)).toBe(false);
   });
   it("observações começam sem aprovação e só registro com observação pode ser liberado", async () => {
-    const base = { studentId: "s1", date: "2026-12-01", specialty: "Psicologia" as const, objectives: "Atenção sustentada", activities: "", evolution: "Estável" as const, nextSteps: "" };
-    const service = new DemoRecordService([], [{ ...base, id: "a", observations: "Obs" }, { ...base, id: "b", observations: "  " }]);
+    const base = {
+      studentId: "s1",
+      date: "2026-12-01",
+      specialty: "Psicologia" as const,
+      objectives: "Atenção sustentada",
+      activities: "",
+      evolution: "Estável" as const,
+      nextSteps: "",
+    };
+    const service = new DemoRecordService(
+      [],
+      [
+        { ...base, id: "a", observations: "Obs" },
+        { ...base, id: "b", observations: "  " },
+      ],
+    );
     expect((await service.listRecords()).every((r) => !r.familyObservations)).toBe(true);
     await service.setFamilyObservations("a", true);
     expect((await service.listRecords()).find((r) => r.id === "a")?.familyObservations).toBe(true);
@@ -75,12 +163,42 @@ describe("Portal da Família", () => {
     expect(canShareObservations({ observations: "" })).toBe(false);
   });
   it("portal mostra a observação que veio aprovada e nada quando veio vazia", () => {
-    const rec = (id: string, observations: string) => ({ id, date: "2026-12-01", specialty: "Psicologia", objectives: "x", activities: "", observations, evolution: "Estável", next_steps: "", template_answers: [] });
-    const [item] = portalFromJson([{ id: "s1", name: "Lucas", report_allowed: true, records: [rec("a", "Aprovada"), rec("b", "")] }]);
+    const rec = (id: string, observations: string) => ({
+      id,
+      date: "2026-12-01",
+      specialty: "Psicologia",
+      objectives: "x",
+      activities: "",
+      observations,
+      evolution: "Estável",
+      next_steps: "",
+      template_answers: [],
+    });
+    const [item] = portalFromJson([
+      {
+        id: "s1",
+        name: "Lucas",
+        report_allowed: true,
+        records: [rec("a", "Aprovada"), rec("b", "")],
+      },
+    ]);
     expect(item?.records.map((r) => r.observations)).toEqual(["Aprovada", ""]);
   });
   it("uma conta com dois filhos recebe os dois, cada um com os próprios dados", () => {
-    const child = (id: string, name: string, charge: string) => ({ id, name, clinic: { name: `Clínica de ${name}` }, charges: [{ id: charge, description: `Mensalidade ${name}`, amount_cents: 100, due_date: "2026-12-10", status: "Em aberto" }] });
+    const child = (id: string, name: string, charge: string) => ({
+      id,
+      name,
+      clinic: { name: `Clínica de ${name}` },
+      charges: [
+        {
+          id: charge,
+          description: `Mensalidade ${name}`,
+          amount_cents: 100,
+          due_date: "2026-12-10",
+          status: "Em aberto",
+        },
+      ],
+    });
     const items = portalFromJson([child("s1", "Ana", "c1"), child("s2", "Beto", "c2")]);
     expect(items.map((i) => i.student.name)).toEqual(["Ana", "Beto"]);
     expect(items[0]?.charges.map((c) => c.studentId)).toEqual(["s1"]);

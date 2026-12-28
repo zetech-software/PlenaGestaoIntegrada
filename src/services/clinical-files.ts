@@ -16,7 +16,10 @@ export async function tenantId() {
   return data;
 }
 /** Every download checks the current user's storage policies; no bearer links escape. */
-export async function downloadClinicalFile(bucket: "student-photos" | "student-attachments", path: string) {
+export async function downloadClinicalFile(
+  bucket: "student-photos" | "student-attachments",
+  path: string,
+) {
   const { data, error } = await supabase.storage.from(bucket).download(path);
   if (error || !data) throw new Error("Você não tem acesso ao arquivo ou ele não está disponível.");
   return data;
@@ -26,8 +29,10 @@ export async function signedFile(bucket: "student-photos" | "student-attachments
   // Photos use local data, not remotely reusable signed storage links.
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => typeof reader.result === "string"
-      ? resolve(reader.result) : reject(new Error("Não foi possível abrir o arquivo."));
+    reader.onload = () =>
+      typeof reader.result === "string"
+        ? resolve(reader.result)
+        : reject(new Error("Não foi possível abrir o arquivo."));
     reader.onerror = () => reject(new Error("Não foi possível abrir o arquivo."));
     reader.readAsDataURL(blob);
   });

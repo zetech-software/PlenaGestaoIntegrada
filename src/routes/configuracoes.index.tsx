@@ -33,8 +33,13 @@ function ClinicPage() {
   const [msg, setMsg] = useState("");
   useEffect(() => setForm(clinic), [clinic]);
   if (isLoading) return <p role="status">Carregando dados da clínica...</p>;
-  if (error) return <div role="alert" className="space-y-3"><p>{error.message}</p>
-    <Button onClick={() => void reload()}>Tentar novamente</Button></div>;
+  if (error)
+    return (
+      <div role="alert" className="space-y-3">
+        <p>{error.message}</p>
+        <Button onClick={() => void reload()}>Tentar novamente</Button>
+      </div>
+    );
   return (
     <form
       className="max-w-2xl space-y-4 rounded-2xl border bg-card p-6"
@@ -47,12 +52,19 @@ function ClinicPage() {
           await save(form);
           setMsg("Dados da clínica salvos. Disponíveis em qualquer dispositivo.");
         } catch (problem) {
-          setMsg(problem instanceof Error ? problem.message : "Não foi possível salvar os dados da clínica.");
+          setMsg(
+            problem instanceof Error
+              ? problem.message
+              : "Não foi possível salvar os dados da clínica.",
+          );
         }
       }}
     >
       <h2 className="text-lg font-semibold text-foreground">Cadastro da clínica</h2>
-      <p className="text-sm text-muted-foreground">Os dados fiscais são compartilhados pela clínica e usados nos recibos. Se você já os preenchia neste navegador, cadastre-os uma vez aqui para salvá-los em todos os dispositivos.</p>
+      <p className="text-sm text-muted-foreground">
+        Os dados fiscais são compartilhados pela clínica e usados nos recibos. Se você já os
+        preenchia neste navegador, cadastre-os uma vez aqui para salvá-los em todos os dispositivos.
+      </p>
       <fieldset disabled={isSaving} className="grid gap-4 sm:grid-cols-2">
         {fields.map((f) => (
           <label key={f.key} className="block text-sm font-medium text-foreground">
@@ -66,8 +78,14 @@ function ClinicPage() {
           </label>
         ))}
       </fieldset>
-      {msg && <p role="status" className="text-sm text-muted-foreground">{msg}</p>}
-      <Button type="submit" disabled={isSaving}>{isSaving ? "Salvando..." : "Salvar dados"}</Button>
+      {msg && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {msg}
+        </p>
+      )}
+      <Button type="submit" disabled={isSaving}>
+        {isSaving ? "Salvando..." : "Salvar dados"}
+      </Button>
     </form>
   );
 }

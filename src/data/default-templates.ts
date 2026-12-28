@@ -78,7 +78,12 @@ export const defaultTemplates: Record<Specialty, Record<TemplateKind, TemplateFi
         "Mastigação e deglutição",
         "Audição",
       ]),
-      c("fon-an-2", "Hábitos orais relatados", ["Nenhum", "Chupeta", "Mamadeira", "Sucção de dedo"]),
+      c("fon-an-2", "Hábitos orais relatados", [
+        "Nenhum",
+        "Chupeta",
+        "Mamadeira",
+        "Sucção de dedo",
+      ]),
       t("fon-an-3", "Primeiras palavras e frases (idade aproximada)"),
     ],
     evolucao: [
@@ -108,7 +113,13 @@ export const defaultTemplates: Record<Specialty, Record<TemplateKind, TemplateFi
         "Escrita",
         "Sono",
       ]),
-      m("to-an-2", "Sensibilidades relatadas", ["Sons", "Texturas", "Luzes", "Movimento", "Nenhuma"]),
+      m("to-an-2", "Sensibilidades relatadas", [
+        "Sons",
+        "Texturas",
+        "Luzes",
+        "Movimento",
+        "Nenhuma",
+      ]),
       t("to-an-3", "Brincadeiras e interesses preferidos"),
     ],
     evolucao: [

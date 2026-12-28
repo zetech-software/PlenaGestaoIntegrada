@@ -8,6 +8,8 @@ describe("subscriptionItems", () => {
     ]);
   });
   it("Clínica anual não tem vaga extra", () => {
-    expect(subscriptionItems("clinica", 6, 6, true)).toEqual([{ priceId: "clinica_yearly", quantity: 1 }]);
+    expect(subscriptionItems("clinica", 6, 6, true)).toEqual([
+      { priceId: "clinica_yearly", quantity: 1 },
+    ]);
   });
 });

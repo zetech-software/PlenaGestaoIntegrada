@@ -2,11 +2,14 @@ export type InputMask = "cpf" | "cnpj" | "phone";
 
 export function maskInput(value: string, mask: InputMask): string {
   const digits = value.replace(/\D/g, "").slice(0, mask === "cnpj" ? 14 : 11);
-  const pattern = mask === "cpf"
-    ? "###.###.###-##"
-    : mask === "cnpj"
-      ? "##.###.###/####-##"
-      : digits.length > 10 ? "(##) #####-####" : "(##) ####-####";
+  const pattern =
+    mask === "cpf"
+      ? "###.###.###-##"
+      : mask === "cnpj"
+        ? "##.###.###/####-##"
+        : digits.length > 10
+          ? "(##) #####-####"
+          : "(##) ####-####";
   let index = 0;
   let result = "";
   for (const character of pattern) {

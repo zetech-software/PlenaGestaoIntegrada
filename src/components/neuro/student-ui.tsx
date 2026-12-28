@@ -6,7 +6,13 @@ import type { Student, StudentStatus } from "@/types/student";
 export function StudentAvatar({ student, large }: { student: Student; large?: boolean }) {
   const size = large ? " avatar-large" : "";
   if (student.photo)
-    return <img className={`avatar avatar-photo${size}`} src={student.photo} alt={`Foto de ${student.name}`} />;
+    return (
+      <img
+        className={`avatar avatar-photo${size}`}
+        src={student.photo}
+        alt={`Foto de ${student.name}`}
+      />
+    );
   return (
     <span className={`avatar ${student.tone}${size}`} aria-hidden="true">
       {initials(student.name)}
@@ -86,7 +92,6 @@ export function DemoFooter() {
   return (
     <footer className="page-footer">
       <span>Plena Gestão Integrada · por Ze Tech</span>
-
     </footer>
   );
 }

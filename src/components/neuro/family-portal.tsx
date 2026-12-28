@@ -1,9 +1,25 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, FileText, KeyRound, LogOut, Printer, Receipt, Target, Wallet } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  FileText,
+  KeyRound,
+  LogOut,
+  Printer,
+  Receipt,
+  Target,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PlenaMark } from "@/components/neuro/plena-logo";
 import { ReceiptDocument } from "@/components/neuro/receipt-document";
@@ -30,7 +46,11 @@ const weekday = (date: string) =>
 export function FamilyPortal() {
   const { session, signOut } = useAuth();
   const userId = session?.user.id ?? "";
-  const portal = useQuery({ queryKey: ["family-portal", userId], queryFn: loadFamilyPortal, enabled: userId !== "" });
+  const portal = useQuery({
+    queryKey: ["family-portal", userId],
+    queryFn: loadFamilyPortal,
+    enabled: userId !== "",
+  });
   const [selected, setSelected] = useState<string | null>(null);
   const [view, setView] = useState<View>({ kind: "inicio" });
   const items = portal.data ?? [];
@@ -63,7 +83,9 @@ export function FamilyPortal() {
         ) : portal.error ? (
           <div className="detail-section">
             <p role="alert">{portal.error.message}</p>
-            <Button className="mt-3" onClick={() => void portal.refetch()}>Tentar novamente</Button>
+            <Button className="mt-3" onClick={() => void portal.refetch()}>
+              Tentar novamente
+            </Button>
           </div>
         ) : !current ? (
           <div className="detail-section">
@@ -73,7 +95,11 @@ export function FamilyPortal() {
             </p>
           </div>
         ) : view.kind === "recibo" ? (
-          <ReceiptView item={current} chargeId={view.chargeId} onBack={() => setView({ kind: "inicio" })} />
+          <ReceiptView
+            item={current}
+            chargeId={view.chargeId}
+            onBack={() => setView({ kind: "inicio" })}
+          />
         ) : view.kind === "relatorio" ? (
           <ReportView item={current} onBack={() => setView({ kind: "inicio" })} />
         ) : (
@@ -116,18 +142,24 @@ function Home({ item, onView }: { item: PortalStudent; onView: (v: View) => void
       <div>
         <h1 className="text-2xl font-bold">{item.student.name}</h1>
         <p className="text-muted-foreground">
-          {[item.student.school, item.student.grade].filter(Boolean).join(" · ") || "Acompanhamento"}
+          {[item.student.school, item.student.grade].filter(Boolean).join(" · ") ||
+            "Acompanhamento"}
         </p>
       </div>
 
       <section className="detail-section" aria-labelledby="fp-sessions">
-        <h2 id="fp-sessions"><CalendarDays /> Próximos atendimentos</h2>
+        <h2 id="fp-sessions">
+          <CalendarDays /> Próximos atendimentos
+        </h2>
         {item.sessions.length === 0 ? (
           <p className="profile-note">Nenhum atendimento agendado.</p>
         ) : (
           <ul className="grid gap-2">
             {item.sessions.map((s) => (
-              <li key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-card px-3 py-2">
+              <li
+                key={s.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-card px-3 py-2"
+              >
                 <div className="min-w-0">
                   <strong className="block">
                     {formatDate(s.date)} · {s.start}
@@ -147,7 +179,9 @@ function Home({ item, onView }: { item: PortalStudent; onView: (v: View) => void
       </section>
 
       <section className="detail-section" aria-labelledby="fp-charges">
-        <h2 id="fp-charges"><Wallet /> Cobranças e recibos</h2>
+        <h2 id="fp-charges">
+          <Wallet /> Cobranças e recibos
+        </h2>
         {open.length ? (
           <p className="profile-note">
             Em aberto: <strong>{formatBRL(open.reduce((sum, c) => sum + c.amountCents, 0))}</strong>
@@ -160,18 +194,31 @@ function Home({ item, onView }: { item: PortalStudent; onView: (v: View) => void
             {item.charges.map((c) => {
               const status = displayStatus(c);
               return (
-                <li key={c.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-card px-3 py-2">
+                <li
+                  key={c.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-card px-3 py-2"
+                >
                   <div className="min-w-0">
                     <strong className="block">{c.description}</strong>
                     <span className="block text-sm text-muted-foreground">
                       {formatBRL(c.amountCents)} ·{" "}
-                      {c.paidOn ? `pago em ${formatDate(c.paidOn)}` : `vence em ${formatDate(c.dueDate)}`}
+                      {c.paidOn
+                        ? `pago em ${formatDate(c.paidOn)}`
+                        : `vence em ${formatDate(c.dueDate)}`}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-2">
-                    <span className={`status ${status === "Pago" ? "" : status === "Atrasado" ? "warm" : "info"}`}>{status}</span>
+                    <span
+                      className={`status ${status === "Pago" ? "" : status === "Atrasado" ? "warm" : "info"}`}
+                    >
+                      {status}
+                    </span>
                     {canIssueReceipt(c) ? (
-                      <Button variant="outline" size="sm" onClick={() => onView({ kind: "recibo", chargeId: c.id })}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => onView({ kind: "recibo", chargeId: c.id })}
+                      >
                         <Receipt /> Recibo
                       </Button>
                     ) : null}
@@ -184,7 +231,9 @@ function Home({ item, onView }: { item: PortalStudent; onView: (v: View) => void
       </section>
 
       <section className="detail-section" aria-labelledby="fp-plans">
-        <h2 id="fp-plans"><Target /> Plano e metas</h2>
+        <h2 id="fp-plans">
+          <Target /> Plano e metas
+        </h2>
         {item.plans.length === 0 ? (
           <p className="profile-note">Nenhum plano compartilhado até o momento.</p>
         ) : (
@@ -193,10 +242,18 @@ function Home({ item, onView }: { item: PortalStudent; onView: (v: View) => void
               <article key={p.id} className="rounded-xl border bg-card p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <strong>{p.title}</strong>
-                  <span className={`status ${p.status === "Ativo" ? "" : "muted"}`}>{p.status}</span>
+                  <span className={`status ${p.status === "Ativo" ? "" : "muted"}`}>
+                    {p.status}
+                  </span>
                 </div>
                 <p className="text-sm text-muted-foreground">
-                  {[p.kind, p.specialty, p.reviewDate ? `revisão em ${formatDate(p.reviewDate)}` : ""].filter(Boolean).join(" · ")}
+                  {[
+                    p.kind,
+                    p.specialty,
+                    p.reviewDate ? `revisão em ${formatDate(p.reviewDate)}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
                   {p.goals.length ? ` · ${planProgress(p)}% no geral` : ""}
                 </p>
                 {p.summary ? <p className="mt-2 text-sm">{p.summary}</p> : null}
@@ -207,10 +264,24 @@ function Home({ item, onView }: { item: PortalStudent; onView: (v: View) => void
                         <span>{g.description}</span>
                         <strong>{g.progress}%</strong>
                       </div>
-                      <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={g.progress} aria-label={g.description}>
-                        <div className="h-full rounded-full bg-primary" style={{ width: `${g.progress}%` }} />
+                      <div
+                        className="mt-1 h-2 overflow-hidden rounded-full bg-muted"
+                        role="progressbar"
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-valuenow={g.progress}
+                        aria-label={g.description}
+                      >
+                        <div
+                          className="h-full rounded-full bg-primary"
+                          style={{ width: `${g.progress}%` }}
+                        />
                       </div>
-                      {g.deadline ? <span className="text-xs text-muted-foreground">Prazo: {formatDate(g.deadline)}</span> : null}
+                      {g.deadline ? (
+                        <span className="text-xs text-muted-foreground">
+                          Prazo: {formatDate(g.deadline)}
+                        </span>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
@@ -221,17 +292,24 @@ function Home({ item, onView }: { item: PortalStudent; onView: (v: View) => void
       </section>
 
       <section className="detail-section" aria-labelledby="fp-report">
-        <h2 id="fp-report"><FileText /> Relatório de acompanhamento</h2>
+        <h2 id="fp-report">
+          <FileText /> Relatório de acompanhamento
+        </h2>
         {!item.reportAllowed ? (
           <p className="profile-note">
-            O relatório fica disponível depois que a clínica registrar o consentimento do responsável
-            para o tratamento de dados.
+            O relatório fica disponível depois que a clínica registrar o consentimento do
+            responsável para o tratamento de dados.
           </p>
         ) : item.records.length === 0 ? (
           <p className="profile-note">Ainda não há sessões registradas.</p>
         ) : (
           <>
-            <p className="profile-note">{item.records.length === 1 ? "1 sessão registrada" : `${item.records.length} sessões registradas`} até agora.</p>
+            <p className="profile-note">
+              {item.records.length === 1
+                ? "1 sessão registrada"
+                : `${item.records.length} sessões registradas`}{" "}
+              até agora.
+            </p>
             <Button className="mt-3" onClick={() => onView({ kind: "relatorio" })}>
               <FileText /> Ver relatório
             </Button>
@@ -245,19 +323,33 @@ function Home({ item, onView }: { item: PortalStudent; onView: (v: View) => void
 function Toolbar({ onBack, label }: { onBack: () => void; label: string }) {
   return (
     <div className="no-print flex flex-wrap items-center justify-between gap-3">
-      <Button variant="ghost" onClick={onBack}><ArrowLeft /> Voltar</Button>
-      <Button onClick={() => window.print()}><Printer /> {label}</Button>
+      <Button variant="ghost" onClick={onBack}>
+        <ArrowLeft /> Voltar
+      </Button>
+      <Button onClick={() => window.print()}>
+        <Printer /> {label}
+      </Button>
     </div>
   );
 }
 
-function ReceiptView({ item, chargeId, onBack }: { item: PortalStudent; chargeId: string; onBack: () => void }) {
+function ReceiptView({
+  item,
+  chargeId,
+  onBack,
+}: {
+  item: PortalStudent;
+  chargeId: string;
+  onBack: () => void;
+}) {
   const charge = item.charges.find((c) => c.id === chargeId);
   if (!charge || !canIssueReceipt(charge))
     return (
       <div className="detail-section">
         <p>O recibo só fica disponível para cobranças pagas.</p>
-        <Button className="mt-3" variant="outline" onClick={onBack}>Voltar</Button>
+        <Button className="mt-3" variant="outline" onClick={onBack}>
+          Voltar
+        </Button>
       </div>
     );
   return (
@@ -270,11 +362,17 @@ function ReceiptView({ item, chargeId, onBack }: { item: PortalStudent; chargeId
 
 function ReportView({ item, onBack }: { item: PortalStudent; onBack: () => void }) {
   // As respostas dos modelos só chegam ao portal com o consentimento de tratamento vigente.
-  const report = buildHistoryReport(item.student, item.records, "familia", {}, {
-    consented: item.reportAllowed,
-    includeAnamnesis: false,
-    includeEvolution: true,
-  });
+  const report = buildHistoryReport(
+    item.student,
+    item.records,
+    "familia",
+    {},
+    {
+      consented: item.reportAllowed,
+      includeAnamnesis: false,
+      includeEvolution: true,
+    },
+  );
   return (
     <>
       <Toolbar onBack={onBack} label="Baixar relatório em PDF" />
@@ -337,20 +435,48 @@ function PasswordButton() {
           >
             <div className="form-field">
               <label htmlFor="pw-current">Senha atual</label>
-              <Input id="pw-current" type="password" autoComplete="current-password" required {...field("current")} />
+              <Input
+                id="pw-current"
+                type="password"
+                autoComplete="current-password"
+                required
+                {...field("current")}
+              />
             </div>
             <div className="form-field">
               <label htmlFor="pw-next">Nova senha</label>
-              <Input id="pw-next" type="password" autoComplete="new-password" required minLength={8} maxLength={72} {...field("next")} />
+              <Input
+                id="pw-next"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                maxLength={72}
+                {...field("next")}
+              />
             </div>
             <div className="form-field">
               <label htmlFor="pw-confirm">Repita a nova senha</label>
-              <Input id="pw-confirm" type="password" autoComplete="new-password" required {...field("confirm")} />
+              <Input
+                id="pw-confirm"
+                type="password"
+                autoComplete="new-password"
+                required
+                {...field("confirm")}
+              />
             </div>
-            {error ? <p role="alert" className="ai-error">{error}</p> : null}
+            {error ? (
+              <p role="alert" className="ai-error">
+                {error}
+              </p>
+            ) : null}
             <div className="form-actions">
-              <Button type="button" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>Cancelar</Button>
-              <Button type="submit" disabled={busy}>{busy ? "Salvando..." : "Salvar nova senha"}</Button>
+              <Button type="button" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit" disabled={busy}>
+                {busy ? "Salvando..." : "Salvar nova senha"}
+              </Button>
             </div>
           </form>
         </DialogContent>

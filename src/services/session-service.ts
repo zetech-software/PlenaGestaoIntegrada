@@ -156,7 +156,11 @@ export class DemoSessionService implements SessionService {
   async addBlock(draft: ScheduleBlockDraft) {
     const error = validateBlock(draft);
     if (error) throw new Error(error);
-    const block: ScheduleBlock = { ...draft, reason: draft.reason.trim(), id: `trava-${++this.seq}` };
+    const block: ScheduleBlock = {
+      ...draft,
+      reason: draft.reason.trim(),
+      id: `trava-${++this.seq}`,
+    };
     this.blocks = [...this.blocks, block];
     return { ...block };
   }
@@ -166,13 +170,22 @@ export class DemoSessionService implements SessionService {
 }
 
 /** Saldo do pacote: horas contratadas menos atendimentos com presença confirmada (Realizado). */
-export function packageBalance(packageHours: number | undefined, sessions: Session[], studentId: string) {
+export function packageBalance(
+  packageHours: number | undefined,
+  sessions: Session[],
+  studentId: string,
+) {
   if (!packageHours || packageHours <= 0) return null;
   const contracted = Math.round(packageHours * 60);
   const used = sessions
     .filter((x) => x.studentId === studentId && x.status === "Realizado")
     .reduce((sum, x) => sum + x.duration, 0);
-  return { contracted, used, remaining: Math.max(0, contracted - used), exceeded: used > contracted };
+  return {
+    contracted,
+    used,
+    remaining: Math.max(0, contracted - used),
+    exceeded: used > contracted,
+  };
 }
 export function formatHours(minutes: number) {
   const h = Math.floor(minutes / 60);

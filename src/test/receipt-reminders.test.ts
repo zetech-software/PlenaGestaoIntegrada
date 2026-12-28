@@ -48,9 +48,9 @@ describe("recibo", () => {
   });
   it("numera o recibo pelo ano do pagamento e pela cobrança", () => {
     expect(receiptNumber(paid)).toBe("2026-000000AA");
-    expect(receiptNumber({ id: "ab12cd34-ef56-4000-8000-0000ab12cd34", paidOn: "2027-01-02" })).toBe(
-      "2027-AB12CD34",
-    );
+    expect(
+      receiptNumber({ id: "ab12cd34-ef56-4000-8000-0000ab12cd34", paidOn: "2027-01-02" }),
+    ).toBe("2027-AB12CD34");
   });
 });
 

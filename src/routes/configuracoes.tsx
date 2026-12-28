@@ -1,14 +1,23 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/configuracoes")({
-  head: () => ({ meta: [
-    { title: "Configurações da clínica | Plena Gestão Integrada" },
-    { name: "description", content: "Dados, identidade, assinatura e atendimento da clínica na Plena Gestão Integrada." },
-    { property: "og:title", content: "Configurações da clínica | Plena Gestão Integrada" },
-    { property: "og:description", content: "Administração das configurações da clínica na Plena." },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary" },
-  ] }),
+  head: () => ({
+    meta: [
+      { title: "Configurações da clínica | Plena Gestão Integrada" },
+      {
+        name: "description",
+        content:
+          "Dados, identidade, assinatura e atendimento da clínica na Plena Gestão Integrada.",
+      },
+      { property: "og:title", content: "Configurações da clínica | Plena Gestão Integrada" },
+      {
+        property: "og:description",
+        content: "Administração das configurações da clínica na Plena.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: SettingsLayout,
 });
 

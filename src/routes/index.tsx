@@ -11,7 +11,8 @@ export const Route = createFileRoute("/")({
       { title: "Dashboard | Plena Gestão Integrada" },
       {
         name: "description",
-        content: "Painel da Plena Gestão Integrada com agenda e alunos vinculados para acompanhamento profissional.",
+        content:
+          "Painel da Plena Gestão Integrada com agenda e alunos vinculados para acompanhamento profissional.",
       },
       { property: "og:title", content: "Dashboard | Plena Gestão Integrada" },
       {

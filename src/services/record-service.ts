@@ -72,7 +72,10 @@ export class DemoRecordService implements RecordService {
   async setFamilyObservations(id: string, approved: boolean) {
     const target = this.records.find((r) => r.id === id);
     if (!target) throw new Error("Registro não encontrado.");
-    if (approved && !canShareObservations(target)) throw new Error("Este registro não tem observações.");
-    this.records = this.records.map((r) => (r.id === id ? { ...r, familyObservations: approved } : r));
+    if (approved && !canShareObservations(target))
+      throw new Error("Este registro não tem observações.");
+    this.records = this.records.map((r) =>
+      r.id === id ? { ...r, familyObservations: approved } : r,
+    );
   }
 }

@@ -9,7 +9,11 @@ export type HistoryAudience = "familia" | "escola";
  * Resumo do histórico para enviar. A versão da escola leva só datas, especialidade,
  * objetivos e evolução — sem observações clínicas.
  */
-export function historyMessage(student: Student, records: RecordEntry[], audience: HistoryAudience) {
+export function historyMessage(
+  student: Student,
+  records: RecordEntry[],
+  audience: HistoryAudience,
+) {
   const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
   const header =
     audience === "familia"
@@ -17,7 +21,9 @@ export function historyMessage(student: Student, records: RecordEntry[], audienc
       : `Histórico de acompanhamento de ${student.name} (${student.grade || "série não informada"}).`;
   const lines = sorted.map((r) => {
     const base = `• ${formatDate(r.date)} — ${r.specialty}: ${r.objectives} (evolução: ${r.evolution})`;
-    return audience === "familia" && r.nextSteps ? `${base}. Próximos passos: ${r.nextSteps}` : base;
+    return audience === "familia" && r.nextSteps
+      ? `${base}. Próximos passos: ${r.nextSteps}`
+      : base;
   });
   return [
     header,
@@ -105,13 +111,21 @@ export function buildHistoryReport(
   const last = inRange[inRange.length - 1];
   return {
     audience,
-    title: audience === "familia" ? "Relatório de acompanhamento para a família" : "Relatório de acompanhamento escolar",
+    title:
+      audience === "familia"
+        ? "Relatório de acompanhamento para a família"
+        : "Relatório de acompanhamento escolar",
     greeting:
       audience === "familia"
         ? `Olá, ${student.guardian || "família"}! Compartilhamos como tem sido o acompanhamento de ${student.name}.`
         : `À equipe pedagógica${student.school ? ` da ${student.school}` : ""}: segue o acompanhamento de ${student.name}${student.grade ? ` (${student.grade})` : ""}, com orientações para a rotina escolar.`,
     period: first && last ? { from: first.date, to: last.date } : null,
-    totals: { sessions: inRange.length, advanced: count("Avançou"), stable: count("Estável"), attention: count("Precisa de atenção") },
+    totals: {
+      sessions: inRange.length,
+      advanced: count("Avançou"),
+      stable: count("Estável"),
+      attention: count("Precisa de atenção"),
+    },
     specialties: unique(inRange.map((r) => r.specialty)),
     goals: unique(inRange.map((r) => r.objectives)),
     recommendations: unique([...inRange].reverse().map((r) => r.nextSteps)).slice(0, 3),
@@ -129,7 +143,11 @@ export function buildHistoryReport(
     })),
     anamnesis:
       anamnesis && anamnesisAnswers.length
-        ? { specialty: anamnesis.specialty, updatedAt: anamnesis.updatedAt, answers: anamnesisAnswers }
+        ? {
+            specialty: anamnesis.specialty,
+            updatedAt: anamnesis.updatedAt,
+            answers: anamnesisAnswers,
+          }
         : null,
   };
 }

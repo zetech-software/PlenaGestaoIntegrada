@@ -9,7 +9,10 @@ export const Route = createFileRoute("/configuracoes/assinatura")({
   head: () => ({
     meta: [
       { title: "Assinatura | Plena Gestão Integrada" },
-      { name: "description", content: "Contrate e renove automaticamente a assinatura da clínica." },
+      {
+        name: "description",
+        content: "Contrate e renove automaticamente a assinatura da clínica.",
+      },
       { property: "og:title", content: "Assinatura | Plena Gestão Integrada" },
       { property: "og:description", content: "Cobrança automática da assinatura da clínica." },
       { property: "og:type", content: "website" },
@@ -55,10 +58,18 @@ function SubscriptionPage() {
         atualizada a cada pagamento confirmado.
       </p>
       <div className="flex gap-2">
-        <Button disabled={loading} onClick={() => void pay(false)}>Assinar mensal</Button>
-        <Button disabled={loading} variant="outline" onClick={() => void pay(true)}>Assinar anual (15% off)</Button>
+        <Button disabled={loading} onClick={() => void pay(false)}>
+          Assinar mensal
+        </Button>
+        <Button disabled={loading} variant="outline" onClick={() => void pay(true)}>
+          Assinar anual (15% off)
+        </Button>
       </div>
-      {msg && <p role="alert" className="text-sm text-destructive">{msg}</p>}
+      {msg && (
+        <p role="alert" className="text-sm text-destructive">
+          {msg}
+        </p>
+      )}
     </section>
   );
 }

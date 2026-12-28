@@ -46,8 +46,14 @@ function ReceiptPage() {
         <p role="status">Carregando recibo...</p>
       </main>
     );
-  if (clinicError) return <main className="page"><BackLink /><p role="alert">{clinicError.message}</p>
-    <Button onClick={() => void reload()}>Tentar novamente</Button></main>;
+  if (clinicError)
+    return (
+      <main className="page">
+        <BackLink />
+        <p role="alert">{clinicError.message}</p>
+        <Button onClick={() => void reload()}>Tentar novamente</Button>
+      </main>
+    );
   const charge = charges.find((c) => c.id === id);
   const student = charge ? students.find((s) => s.id === charge.studentId) : undefined;
   if (!charge || !student || !canIssueReceipt(charge))

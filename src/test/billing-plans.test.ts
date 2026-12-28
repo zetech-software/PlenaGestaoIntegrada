@@ -23,16 +23,49 @@ describe("planos de pagamento", () => {
   });
   it("duração precisa ficar entre 1 e 3650 dias", () => {
     expect(validatePlan("X", 0, [])).not.toBe("");
-    expect(validatePlan("Plano Mensal", 30, [{ id: "1", name: "plano mensal", durationDays: 30, active: true }])).not.toBe("");
+    expect(
+      validatePlan("Plano Mensal", 30, [
+        { id: "1", name: "plano mensal", durationDays: 30, active: true },
+      ]),
+    ).not.toBe("");
     expect(validatePlan("Trimestral", 90, [])).toBe("");
   });
 });
 
 import { tierMonthlyCents, tierSeatsError, type SubscriptionTier } from "@/services/billing-plans";
 const base = { id: "", audience: "", extraSeatCents: 0, extraSeatAnnualCents: 0 };
-const consultorio: SubscriptionTier = { ...base, code: "consultorio", name: "Consultório", minSeats: 1, maxSeats: 1, includedSeats: 1, monthlyCents: 11900, annualMonthlyCents: 9900 };
-const clinica: SubscriptionTier = { ...base, code: "clinica", name: "Clínica", minSeats: 1, maxSeats: 6, includedSeats: 6, monthlyCents: 34900, annualMonthlyCents: 28900 };
-const multi: SubscriptionTier = { ...base, code: "multidisciplinar", name: "Multidisciplinar", minSeats: 7, maxSeats: null, includedSeats: 7, monthlyCents: 49000, annualMonthlyCents: 41650, extraSeatCents: 3500, extraSeatAnnualCents: 2975 };
+const consultorio: SubscriptionTier = {
+  ...base,
+  code: "consultorio",
+  name: "Consultório",
+  minSeats: 1,
+  maxSeats: 1,
+  includedSeats: 1,
+  monthlyCents: 11900,
+  annualMonthlyCents: 9900,
+};
+const clinica: SubscriptionTier = {
+  ...base,
+  code: "clinica",
+  name: "Clínica",
+  minSeats: 1,
+  maxSeats: 6,
+  includedSeats: 6,
+  monthlyCents: 34900,
+  annualMonthlyCents: 28900,
+};
+const multi: SubscriptionTier = {
+  ...base,
+  code: "multidisciplinar",
+  name: "Multidisciplinar",
+  minSeats: 7,
+  maxSeats: null,
+  includedSeats: 7,
+  monthlyCents: 49000,
+  annualMonthlyCents: 41650,
+  extraSeatCents: 3500,
+  extraSeatAnnualCents: 2975,
+};
 
 describe("faixas de plano", () => {
   it("Consultório: R$ 119/mês ou R$ 99 no anual, só 1 profissional", () => {
@@ -76,7 +109,10 @@ describe("cobrança e edição de planos", () => {
 import { revenueByTier } from "@/services/billing-plans";
 describe("revenueByTier", () => {
   it("Multidisciplinar 20 vagas mensal com custo 100 dá margem 845", () => {
-    const [r] = revenueByTier([{ ...multi, costCents: 10000 }], [{ tierId: multi.id, seats: 20, status: "Ativo", planDays: 30 }]);
+    const [r] = revenueByTier(
+      [{ ...multi, costCents: 10000 }],
+      [{ tierId: multi.id, seats: 20, status: "Ativo", planDays: 30 }],
+    );
     expect(r?.revenue).toBe(94500);
     expect(r?.margin).toBe(84500);
   });

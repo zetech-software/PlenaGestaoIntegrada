@@ -6,7 +6,9 @@ export const Route = createFileRoute("/api/public/payments/webhook")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const env = (new URL(request.url).searchParams.get("env") === "live" ? "live" : "sandbox") as PaddleEnv;
+        const env = (
+          new URL(request.url).searchParams.get("env") === "live" ? "live" : "sandbox"
+        ) as PaddleEnv;
         try {
           await handlePaymentWebhook(request, env);
           return Response.json({ received: true });

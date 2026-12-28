@@ -183,8 +183,8 @@ function AccessPage() {
                 {r.tenantName} · {r.roles.join(", ") || "Sem perfil"} · {r.email}
               </small>
               <small>
-                {r.loginsTotal} {r.loginsTotal === 1 ? "login" : "logins"} no total ·{" "}
-                {r.logins30d} em 30 dias · {r.loginsToday} hoje
+                {r.loginsTotal} {r.loginsTotal === 1 ? "login" : "logins"} no total · {r.logins30d}{" "}
+                em 30 dias · {r.loginsToday} hoje
                 {r.lastLoginAt ? ` · último login em ${dateTime(r.lastLoginAt)}` : ""}
               </small>
             </div>

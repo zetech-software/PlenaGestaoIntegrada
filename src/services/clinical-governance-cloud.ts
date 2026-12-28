@@ -65,15 +65,13 @@ export class CloudAuditService implements AuditService {
     const { data: auth, error: authError } = await supabase.auth.getUser();
     if (authError) throw authError;
     if (!auth.user) throw new Error("Conta não identificada.");
-    const { error } = await supabase
-      .from("audit_log")
-      .insert({
-        user_id: auth.user.id,
-        action: d.action,
-        resource: d.resource,
-        student_id: d.studentId,
-        detail: d.detail.slice(0, 500),
-      });
+    const { error } = await supabase.from("audit_log").insert({
+      user_id: auth.user.id,
+      action: d.action,
+      resource: d.resource,
+      student_id: d.studentId,
+      detail: d.detail.slice(0, 500),
+    });
     if (error) throw error;
     return { ...d, id: crypto.randomUUID(), at: new Date().toISOString() };
   }

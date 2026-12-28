@@ -12,7 +12,8 @@ export function formatCpf(input: string) {
 /** CPF do responsável é opcional: em branco passa; preenchido, precisa ser válido. Retorna a mensagem de erro ou null. */
 export function validateGuardianCpf(input: string): string | null {
   const d = cpfDigits(input);
-  if (d.length === 0) return input.trim() ? "CPF inválido. Confira os números ou deixe em branco." : null;
+  if (d.length === 0)
+    return input.trim() ? "CPF inválido. Confira os números ou deixe em branco." : null;
   if (!isValidCpf(d)) return "CPF inválido. Confira os números ou deixe em branco.";
   return null;
 }

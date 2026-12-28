@@ -16,17 +16,52 @@ function chain(result: unknown) {
   return { builder, calls };
 }
 const planRow = {
-  id: "plan", student_id: "student", kind: "PTI", title: "Leitura", specialty: "Fonoaudiologia",
-  start_date: "2026-12-01", review_date: "2027-03-01", status: "Ativo", summary: "", tenant_id: "clinic",
-  created_at: "", updated_at: "",
+  id: "plan",
+  student_id: "student",
+  kind: "PTI",
+  title: "Leitura",
+  specialty: "Fonoaudiologia",
+  start_date: "2026-12-01",
+  review_date: "2027-03-01",
+  status: "Ativo",
+  summary: "",
+  tenant_id: "clinic",
+  created_at: "",
+  updated_at: "",
   plan_goals: [
-    { id: "g2", plan_id: "plan", description: "Segunda meta", strategy: "", deadline: "2027-02-01", progress: 30, position: 1, created_at: "", updated_at: "" },
-    { id: "g1", plan_id: "plan", description: "Primeira meta", strategy: "", deadline: "2027-01-10", progress: 80, position: 0, created_at: "", updated_at: "" },
+    {
+      id: "g2",
+      plan_id: "plan",
+      description: "Segunda meta",
+      strategy: "",
+      deadline: "2027-02-01",
+      progress: 30,
+      position: 1,
+      created_at: "",
+      updated_at: "",
+    },
+    {
+      id: "g1",
+      plan_id: "plan",
+      description: "Primeira meta",
+      strategy: "",
+      deadline: "2027-01-10",
+      progress: 80,
+      position: 0,
+      created_at: "",
+      updated_at: "",
+    },
   ],
 };
 const draft: PlanDraft = {
-  studentId: "student", kind: "PTI", title: " Leitura ", specialty: "Fonoaudiologia",
-  startDate: "2026-12-01", reviewDate: "2027-03-01", status: "Ativo", summary: "",
+  studentId: "student",
+  kind: "PTI",
+  title: " Leitura ",
+  specialty: "Fonoaudiologia",
+  startDate: "2026-12-01",
+  reviewDate: "2027-03-01",
+  status: "Ativo",
+  summary: "",
   goals: [
     { description: "Primeira meta do plano", strategy: "", deadline: "2027-01-10" },
     { description: "Segunda meta do plano", strategy: "Jogos", deadline: "2027-02-01" },
@@ -74,17 +109,46 @@ describe("financeiro dos pacientes persistente", () => {
   });
   it("recusa baixa ou cancelamento de cobrança já paga ou cancelada", async () => {
     from.mockReturnValue(chain({ data: null, error: null }).builder);
-    await expect(new CloudFinanceService().markPaid("c1", "PIX")).rejects.toThrow("Só cobranças em aberto");
+    await expect(new CloudFinanceService().markPaid("c1", "PIX")).rejects.toThrow(
+      "Só cobranças em aberto",
+    );
     await expect(new CloudFinanceService().cancel("c1")).rejects.toThrow("Só cobranças em aberto");
   });
   it("não lança cobrança sem valor", async () => {
     await expect(
-      new CloudFinanceService().create({ studentId: "s", description: "Mensalidade", amountCents: 0, dueDate: "2026-12-20" }),
+      new CloudFinanceService().create({
+        studentId: "s",
+        description: "Mensalidade",
+        amountCents: 0,
+        dueDate: "2026-12-20",
+      }),
     ).rejects.toThrow("valor");
     expect(from).not.toHaveBeenCalled();
   });
   it("lê valor em centavos, vencimento e situação", () => {
-    expect(chargeFromRow({ id: "c1", student_id: "s", description: "Mensalidade", amount_cents: 48000, due_date: "2026-12-10", status: "Em aberto", paid_on: null, method: null, tenant_id: "t", created_at: "", updated_at: "" }))
-      .toEqual({ id: "c1", studentId: "s", description: "Mensalidade", amountCents: 48000, dueDate: "2026-12-10", status: "Em aberto", paidOn: null, method: null });
+    expect(
+      chargeFromRow({
+        id: "c1",
+        student_id: "s",
+        description: "Mensalidade",
+        amount_cents: 48000,
+        due_date: "2026-12-10",
+        status: "Em aberto",
+        paid_on: null,
+        method: null,
+        tenant_id: "t",
+        created_at: "",
+        updated_at: "",
+      }),
+    ).toEqual({
+      id: "c1",
+      studentId: "s",
+      description: "Mensalidade",
+      amountCents: 48000,
+      dueDate: "2026-12-10",
+      status: "Em aberto",
+      paidOn: null,
+      method: null,
+    });
   });
 });

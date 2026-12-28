@@ -155,7 +155,9 @@ export const resetTenantOwnerPassword = createServerFn({ method: "POST" })
       .eq("email", tenant.owner_email)
       .maybeSingle();
     if (!owner) return { error: "O responsável deste cliente ainda não tem conta." };
-    const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(owner.id);
+    const { data: account, error: accountError } = await supabaseAdmin.auth.admin.getUserById(
+      owner.id,
+    );
     if (accountError || !account?.user) return { error: "Não foi possível consultar a conta." };
     const ownerEmail = account.user.email ?? owner.email ?? tenant.owner_email;
     if (accessDelivery(account.user.last_sign_in_at) === "self") {
@@ -164,7 +166,9 @@ export const resetTenantOwnerPassword = createServerFn({ method: "POST" })
     const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
     const bytes = crypto.getRandomValues(new Uint8Array(10));
     const password =
-      Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("") + "#" + ((bytes[0] ?? 0) % 10);
+      Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("") +
+      "#" +
+      ((bytes[0] ?? 0) % 10);
     const { error } = await supabaseAdmin.auth.admin.updateUserById(owner.id, {
       password,
       email_confirm: true,

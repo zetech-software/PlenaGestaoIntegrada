@@ -56,12 +56,16 @@ export const createGuardianAccess = createServerFn({ method: "POST" })
       // Conta de responsável é a que uma clínica criou para o portal (marcada pelo servidor) ou já tem filho vinculado.
       const isGuardian = account.user?.app_metadata["guardian"] === true || (links ?? 0) > 0;
       if (existing.tenant_id || (roles ?? 0) > 0 || !isGuardian)
-        return { error: "Já existe uma conta com este e-mail. Use outro e-mail para o responsável." };
+        return {
+          error: "Já existe uma conta com este e-mail. Use outro e-mail para o responsável.",
+        };
       userId = existing.id;
       reused = true;
     } else {
       if (data.password.length < 8)
-        return { error: "Informe uma senha de pelo menos 8 caracteres para criar a conta do responsável." };
+        return {
+          error: "Informe uma senha de pelo menos 8 caracteres para criar a conta do responsável.",
+        };
       const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
         email: data.email,
         password: data.password,
@@ -73,7 +77,9 @@ export const createGuardianAccess = createServerFn({ method: "POST" })
       if (error || !created.user) {
         const msg = error?.message ?? "";
         if (/already/i.test(msg))
-          return { error: "Já existe uma conta com este e-mail. Use outro e-mail para o responsável." };
+          return {
+            error: "Já existe uma conta com este e-mail. Use outro e-mail para o responsável.",
+          };
         if (/weak|pwned/i.test(msg))
           return { error: "Senha muito fácil de adivinhar. Escolha outra." };
         return { error: "Não foi possível criar o acesso." };
@@ -85,7 +91,8 @@ export const createGuardianAccess = createServerFn({ method: "POST" })
       .insert({ user_id: userId, student_id: student.id, tenant_id: student.tenant_id });
     if (linkError) {
       if (!reused) await supabaseAdmin.auth.admin.deleteUser(userId);
-      if (linkError.code === "23505") return { error: "Este responsável já tem acesso a este aluno." };
+      if (linkError.code === "23505")
+        return { error: "Este responsável já tem acesso a este aluno." };
       if (/4 responsáveis/.test(linkError.message))
         return { error: "Este aluno já tem 4 responsáveis com acesso ao portal." };
       return { error: "Não foi possível liberar o acesso." };

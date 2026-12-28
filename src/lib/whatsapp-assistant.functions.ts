@@ -6,8 +6,12 @@ export const getWhatsAppAssistantSettings = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { data: allowed, error: accessError } = await context.supabase.rpc("is_staff");
-    if (accessError || !allowed) throw new Error("Apenas a administração de uma clínica ativa pode configurar o assistente.");
-    const { data, error } = await context.supabase.from("whatsapp_assistant_settings").select("config, updated_at").maybeSingle();
+    if (accessError || !allowed)
+      throw new Error("Apenas a administração de uma clínica ativa pode configurar o assistente.");
+    const { data, error } = await context.supabase
+      .from("whatsapp_assistant_settings")
+      .select("config, updated_at")
+      .maybeSingle();
     if (error) throw new Error("Não foi possível consultar as configurações do assistente.");
     return {
       settings: data ? assistantSettingsSchema.parse(data.config) : defaultAssistantSettings(),
@@ -26,9 +30,11 @@ export const saveWhatsAppAssistantSettings = createServerFn({ method: "POST" })
     ]);
     if (access.error || tenant.error || !access.data || !tenant.data)
       throw new Error("Apenas a administração de uma clínica ativa pode configurar o assistente.");
-    const { data: saved, error } = await context.supabase.from("whatsapp_assistant_settings")
+    const { data: saved, error } = await context.supabase
+      .from("whatsapp_assistant_settings")
       .upsert({ tenant_id: tenant.data, config: data, updated_at: new Date().toISOString() })
-      .select("updated_at").single();
+      .select("updated_at")
+      .single();
     if (error || !saved) throw new Error("Não foi possível salvar as configurações do assistente.");
     return { settings: data, savedAt: saved.updated_at, connected: false as const };
   });

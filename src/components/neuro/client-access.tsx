@@ -56,9 +56,9 @@ export function ClientAccess({ tenant }: { tenant: Tenant }) {
   return (
     <div className="demo-note" aria-label="Acesso do cliente">
       <p className="mb-2">
-        Primeiro acesso: gere uma senha temporária para <strong>{tenant.ownerEmail}</strong> e
-        envie por WhatsApp. Se o responsável já entrou no sistema, a senha dele não é alterada: ele
-        mesmo pede a troca em “Esqueci minha senha”, na tela de entrada.
+        Primeiro acesso: gere uma senha temporária para <strong>{tenant.ownerEmail}</strong> e envie
+        por WhatsApp. Se o responsável já entrou no sistema, a senha dele não é alterada: ele mesmo
+        pede a troca em “Esqueci minha senha”, na tela de entrada.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button size="sm" disabled={mutation.isPending} onClick={() => mutation.mutate()}>
@@ -95,7 +95,9 @@ export function ClientAccess({ tenant }: { tenant: Tenant }) {
         <p className="mt-2" role="status">
           Esta conta já está em uso, então nada foi alterado nem enviado. Oriente o responsável a
           usar “Esqueci minha senha” na tela de entrada
-          {hasPhone ? "." : "; cadastre o telefone do cliente para enviar a orientação por WhatsApp."}
+          {hasPhone
+            ? "."
+            : "; cadastre o telefone do cliente para enviar a orientação por WhatsApp."}
         </p>
       ) : null}
       {error ? (

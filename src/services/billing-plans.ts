@@ -40,8 +40,10 @@ export function validatePlan(name: string, days: number, existing: BillingPlan[]
   const n = name.trim();
   if (!n) return "Informe o nome do plano.";
   if (n.length > 60) return "Nome do plano muito longo.";
-  if (!Number.isInteger(days) || days < 1 || days > 3650) return "A duração deve ficar entre 1 e 3650 dias.";
-  if (existing.some((p) => p.name.toLowerCase() === n.toLowerCase())) return "Já existe um plano com este nome.";
+  if (!Number.isInteger(days) || days < 1 || days > 3650)
+    return "A duração deve ficar entre 1 e 3650 dias.";
+  if (existing.some((p) => p.name.toLowerCase() === n.toLowerCase()))
+    return "Já existe um plano com este nome.";
   return "";
 }
 
@@ -64,7 +66,11 @@ export interface SubscriptionTier {
 
 /** Mensagem de erro quando as vagas não cabem na faixa; "" quando estão dentro. */
 export function tierSeatsError(tier: SubscriptionTier, seats: number) {
-  if (!Number.isInteger(seats) || seats < tier.minSeats || (tier.maxSeats !== null && seats > tier.maxSeats)) {
+  if (
+    !Number.isInteger(seats) ||
+    seats < tier.minSeats ||
+    (tier.maxSeats !== null && seats > tier.maxSeats)
+  ) {
     const max = tier.maxSeats === null ? "sem limite" : `até ${tier.maxSeats}`;
     return `O plano ${tier.name} aceita a partir de ${tier.minSeats} e ${max} vagas.`;
   }
@@ -96,7 +102,8 @@ export function validateTier(t: Omit<SubscriptionTier, "id" | "code">) {
   if (!t.name.trim()) return "Informe o nome do plano.";
   const cents = [t.monthlyCents, t.annualMonthlyCents, t.extraSeatCents, t.extraSeatAnnualCents];
   if (cents.some((c) => !Number.isInteger(c) || c < 0)) return "Valores não podem ser negativos.";
-  if (!Number.isInteger(t.minSeats) || t.minSeats < 1) return "O mínimo de vagas deve ser pelo menos 1.";
+  if (!Number.isInteger(t.minSeats) || t.minSeats < 1)
+    return "O mínimo de vagas deve ser pelo menos 1.";
   if (t.maxSeats !== null && (!Number.isInteger(t.maxSeats) || t.maxSeats < t.minSeats))
     return "O máximo de vagas não pode ser menor que o mínimo.";
   if (t.includedSeats < t.minSeats || (t.maxSeats !== null && t.includedSeats > t.maxSeats))
@@ -124,19 +131,41 @@ export interface TenantPayment {
   periodEnd: string | null;
   notes: string;
 }
-export const paymentMethods = ["Pix", "Boleto", "Cartão", "Transferência", "Dinheiro", "Estorno"] as const;
+export const paymentMethods = [
+  "Pix",
+  "Boleto",
+  "Cartão",
+  "Transferência",
+  "Dinheiro",
+  "Estorno",
+] as const;
 export const paymentsTotal = (list: TenantPayment[]) => list.reduce((s, p) => s + p.amountCents, 0);
 
 /** Receita mensal, custo e margem por plano a partir dos clientes não suspensos. */
 export function revenueByTier(
   tiers: SubscriptionTier[],
-  tenants: { tierId?: string | null; seats: number; status: string; planDays?: number | undefined }[],
+  tenants: {
+    tierId?: string | null;
+    seats: number;
+    status: string;
+    planDays?: number | undefined;
+  }[],
 ) {
   return tiers.map((tier) => {
     const list = tenants.filter((t) => t.tierId === tier.id && t.status !== "Suspenso");
-    const revenue = list.reduce((s, t) => s + tierMonthlyCents(tier, t.seats, isAnnualCycle(t.planDays ?? 30)), 0);
+    const revenue = list.reduce(
+      (s, t) => s + tierMonthlyCents(tier, t.seats, isAnnualCycle(t.planDays ?? 30)),
+      0,
+    );
     const cost = list.length * (tier.costCents ?? 0);
     const margin = revenue - cost;
-    return { tier, clients: list.length, revenue, cost, margin, marginPct: revenue ? Math.round((margin / revenue) * 100) : 0 };
+    return {
+      tier,
+      clients: list.length,
+      revenue,
+      cost,
+      margin,
+      marginPct: revenue ? Math.round((margin / revenue) * 100) : 0,
+    };
   });
 }

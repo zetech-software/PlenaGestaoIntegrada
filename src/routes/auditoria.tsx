@@ -124,7 +124,8 @@ function AuditPage() {
           </table>
         )}
         <p className="report-note">
-          O histórico é permanente, não permite alteração ou exclusão de eventos e só administradores da clínica podem consultá-lo.
+          O histórico é permanente, não permite alteração ou exclusão de eventos e só
+          administradores da clínica podem consultá-lo.
         </p>
       </section>
       <DemoFooter />

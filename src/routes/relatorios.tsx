@@ -145,7 +145,9 @@ function ReportsPage() {
               <TherapistTable rows={attendanceByTherapist(sessions, students, period, team)} />
             ) : null}
             {kind === "alunos" ? (
-              <StudentsTable rows={studentReport(students, sessions, records, plans, period, team)} />
+              <StudentsTable
+                rows={studentReport(students, sessions, records, plans, period, team)}
+              />
             ) : null}
             {kind === "planos" ? <PlansTable rows={planReport(plans, students, period)} /> : null}
             {kind === "financeiro" ? (

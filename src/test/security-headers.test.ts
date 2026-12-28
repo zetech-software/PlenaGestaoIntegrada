@@ -122,7 +122,7 @@ describe("cabeçalhos de segurança", () => {
   });
   it("permite fotos privadas apenas na origem configurada", () => {
     const full = securityHeaders(base)["Content-Security-Policy-Report-Only"] ?? "";
-    const images = full.split("; ").find(d => d.startsWith("img-src"));
+    const images = full.split("; ").find((d) => d.startsWith("img-src"));
     expect(images).toBe("img-src 'self' data: blob: https://proj.supabase.co");
     expect(images).not.toContain("*");
   });

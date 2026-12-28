@@ -29,9 +29,5 @@ export function PrintHeader({ title, detail }: { title: string; detail?: string 
   );
 }
 export function PrintFooter() {
-  return (
-    <p className="print-footer">
-      Plena Gestão Integrada · Relatório de acompanhamento.
-    </p>
-  );
+  return <p className="print-footer">Plena Gestão Integrada · Relatório de acompanhamento.</p>;
 }

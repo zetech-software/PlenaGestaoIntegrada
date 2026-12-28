@@ -113,7 +113,11 @@ function StudentsPage() {
           </Button>
         )}
       </div>
-      {error ? <p role="alert" className="text-destructive">Não foi possível carregar os alunos. Tente novamente.</p> : null}
+      {error ? (
+        <p role="alert" className="text-destructive">
+          Não foi possível carregar os alunos. Tente novamente.
+        </p>
+      ) : null}
       {isLoading ? (
         <p role="status" aria-busy="true">
           Carregando alunos...
@@ -125,7 +129,6 @@ function StudentsPage() {
         <span>
           {isLoading ? "Carregando..." : `${filtered.length} de ${students.length} alunos`}
         </span>
-
       </div>
       <DemoFooter />
     </main>

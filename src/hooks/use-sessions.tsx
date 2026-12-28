@@ -53,8 +53,10 @@ export function SessionsProvider({ children }: { children: ReactNode }) {
       if (context?.previous) queryClient.setQueryData(sessionsKey, context.previous);
     },
     onSettled: async () => {
-      await Promise.all([queryClient.invalidateQueries({ queryKey: sessionsKey }),
-        queryClient.invalidateQueries({ queryKey: ["attendance-events"] })]);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: sessionsKey }),
+        queryClient.invalidateQueries({ queryKey: ["attendance-events"] }),
+      ]);
     },
   });
   const blocks = useQuery({ queryKey: blocksKey, queryFn: () => service.listBlocks() });

@@ -84,7 +84,10 @@ function AgendaPage() {
   const { students } = useStudents();
   const { therapists } = useTherapists();
   const { session: account, role } = useAuth();
-  const preferredTherapist = (studentId: string) => role === "terapeuta" ? account?.user.id ?? "" : sessions.find(s => s.studentId === studentId)?.therapistId ?? therapists[0]?.id ?? "";
+  const preferredTherapist = (studentId: string) =>
+    role === "terapeuta"
+      ? (account?.user.id ?? "")
+      : (sessions.find((s) => s.studentId === studentId)?.therapistId ?? therapists[0]?.id ?? "");
   const { sessions, isLoading, addSession, addSessions, setStatus, blocks, addBlock, removeBlock } =
     useSessions();
   const [showBlock, setShowBlock] = useState(false);
@@ -351,7 +354,9 @@ function AgendaPage() {
         <DialogContent className="agenda-dialog">
           <DialogHeader>
             <DialogTitle>Travar período na agenda</DialogTitle>
-            <DialogDescription>Férias, congressos, folgas ou outros períodos sem atendimento.</DialogDescription>
+            <DialogDescription>
+              Férias, congressos, folgas ou outros períodos sem atendimento.
+            </DialogDescription>
           </DialogHeader>
           <form className="agenda-form" onSubmit={(e) => void submitBlock(e)}>
             <div className="form-grid">
@@ -733,15 +738,19 @@ function AgendaPage() {
           })}
         </div>
       </section>
-      <WaitlistSection onSchedule={(entry) => {
-        openNewSession();
-        setWaitingEntryId(entry.id);
-        setForm((current) => ({ ...current, studentId: entry.studentId,
-          therapistId: preferredTherapist(entry.studentId),
-          start: entry.period === "Tarde" ? "14:00" : "09:00",
-          type: entry.specialty,
-        }));
-      }} />
+      <WaitlistSection
+        onSchedule={(entry) => {
+          openNewSession();
+          setWaitingEntryId(entry.id);
+          setForm((current) => ({
+            ...current,
+            studentId: entry.studentId,
+            therapistId: preferredTherapist(entry.studentId),
+            start: entry.period === "Tarde" ? "14:00" : "09:00",
+            type: entry.specialty,
+          }));
+        }}
+      />
       <DemoFooter />
     </main>
   );

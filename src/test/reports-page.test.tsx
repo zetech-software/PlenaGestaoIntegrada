@@ -11,6 +11,10 @@ import {
   CloudSessionService,
   CloudRecordService,
 } from "@/services/clinical-cloud";
+import { CloudPlanService } from "@/services/plan-cloud";
+import { CloudFinanceService } from "@/services/finance-cloud";
+import { demoPlans } from "@/data/demo-plans";
+import { demoCharges } from "@/data/demo-charges";
 import { demoStudents } from "@/data/demo-students";
 import { demoSessions } from "@/data/demo-sessions";
 import { demoTherapists } from "@/data/demo-therapists";
@@ -35,6 +39,8 @@ beforeEach(() => {
   vi.spyOn(CloudSessionService.prototype, "listBlocks").mockResolvedValue([]);
   vi.spyOn(CloudRecordService.prototype, "listAnamneses").mockResolvedValue(demoAnamneses);
   vi.spyOn(CloudRecordService.prototype, "listRecords").mockResolvedValue(demoRecords);
+  vi.spyOn(CloudPlanService.prototype, "list").mockResolvedValue(demoPlans);
+  vi.spyOn(CloudFinanceService.prototype, "list").mockResolvedValue(demoCharges);
 });
 afterEach(() => {
   cleanup();

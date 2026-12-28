@@ -18,7 +18,12 @@ export function useClinic() {
       await queryClient.invalidateQueries({ queryKey: key });
     },
   });
-  return { clinic: enabled ? query.data ?? emptyClinic : emptyClinic,
-    save: mutation.mutateAsync, isSaving: mutation.isPending,
-    isLoading: enabled && query.isPending, error: query.error, reload: query.refetch };
+  return {
+    clinic: enabled ? (query.data ?? emptyClinic) : emptyClinic,
+    save: mutation.mutateAsync,
+    isSaving: mutation.isPending,
+    isLoading: enabled && query.isPending,
+    error: query.error,
+    reload: query.refetch,
+  };
 }

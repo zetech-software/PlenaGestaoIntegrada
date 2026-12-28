@@ -17,9 +17,7 @@ const draft: RecordDraft = {
 describe("anamnese e prontuário", () => {
   it("anamnese exige queixa principal", async () => {
     const s = new DemoRecordService([], []);
-    await expect(
-      s.saveAnamnesis({ ...firstAnamnesis, mainComplaint: "curta" }),
-    ).rejects.toThrow();
+    await expect(s.saveAnamnesis({ ...firstAnamnesis, mainComplaint: "curta" })).rejects.toThrow();
   });
   it("salvar anamnese substitui a anterior do mesmo aluno", async () => {
     const s = new DemoRecordService(demoAnamneses, []);

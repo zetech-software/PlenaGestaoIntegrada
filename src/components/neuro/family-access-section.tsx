@@ -10,13 +10,21 @@ import { useAudit } from "@/hooks/use-audit";
 import { useClinic } from "@/hooks/use-clinic";
 import { createGuardianAccess } from "@/lib/family.functions";
 import { whatsappLink } from "@/services/access-share";
-import { listGuardians, portalAccessMessage, portalLoginUrl, removeGuardian } from "@/services/family-portal";
+import {
+  listGuardians,
+  portalAccessMessage,
+  portalLoginUrl,
+  removeGuardian,
+} from "@/services/family-portal";
 import { canManageFamilyAccess } from "@/services/permissions";
 import type { Student } from "@/types/student";
 
 function suggestPassword() {
   const alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  return Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => alphabet[b % alphabet.length]).join("");
+  return Array.from(
+    crypto.getRandomValues(new Uint8Array(12)),
+    (b) => alphabet[b % alphabet.length],
+  ).join("");
 }
 
 /** Administração e clínica liberam ou retiram o acesso do responsável ao Portal da Família. */
@@ -28,8 +36,16 @@ export function FamilyAccessSection({ student }: { student: Student }) {
   const create = useServerFn(createGuardianAccess);
   const allowed = canManageFamilyAccess(role);
   const key = ["guardians", student.id] as const;
-  const guardians = useQuery({ queryKey: key, queryFn: () => listGuardians(student.id), enabled: allowed });
-  const [form, setForm] = useState({ fullName: student.guardian, email: student.email, password: "" });
+  const guardians = useQuery({
+    queryKey: key,
+    queryFn: () => listGuardians(student.id),
+    enabled: allowed,
+  });
+  const [form, setForm] = useState({
+    fullName: student.guardian,
+    email: student.email,
+    password: "",
+  });
   const [error, setError] = useState("");
   const [sent, setSent] = useState<{ message: string; reused: boolean } | null>(null);
   const add = useMutation({
@@ -80,13 +96,18 @@ export function FamilyAccessSection({ student }: { student: Student }) {
       {guardians.isPending ? (
         <p role="status">Carregando acessos...</p>
       ) : guardians.error ? (
-        <p role="alert" className="ai-error">{guardians.error.message}</p>
+        <p role="alert" className="ai-error">
+          {guardians.error.message}
+        </p>
       ) : guardians.data.length === 0 ? (
         <p className="profile-note">Nenhum responsável com acesso ao portal.</p>
       ) : (
         <ul className="grid gap-2">
           {guardians.data.map((g) => (
-            <li key={g.userId} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-card px-3 py-2">
+            <li
+              key={g.userId}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl border bg-card px-3 py-2"
+            >
               <div className="min-w-0">
                 <strong className="block truncate">{g.fullName || "Responsável"}</strong>
                 <span className="block truncate text-sm text-muted-foreground">{g.email}</span>
@@ -97,7 +118,8 @@ export function FamilyAccessSection({ student }: { student: Student }) {
                 disabled={remove.isPending}
                 aria-label={`Remover acesso de ${g.email}`}
                 onClick={() => {
-                  if (window.confirm(`Remover o acesso de ${g.email} ao portal deste aluno?`)) remove.mutate(g.userId);
+                  if (window.confirm(`Remover o acesso de ${g.email} ao portal deste aluno?`))
+                    remove.mutate(g.userId);
                 }}
               >
                 <Trash2 /> Remover
@@ -113,23 +135,35 @@ export function FamilyAccessSection({ student }: { student: Student }) {
               ? "Acesso liberado. Este responsável já tinha conta no portal e continua com a mesma senha."
               : "Acesso criado. Envie os dados abaixo ao responsável — a senha não será mostrada de novo."}
           </p>
-          <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-sm">{sent.message}</pre>
+          <pre className="mt-2 whitespace-pre-wrap break-words font-sans text-sm">
+            {sent.message}
+          </pre>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button
               variant="outline"
               size="sm"
-              onClick={() => void navigator.clipboard.writeText(sent.message).then(() => toast.success("Mensagem copiada."))}
+              onClick={() =>
+                void navigator.clipboard
+                  .writeText(sent.message)
+                  .then(() => toast.success("Mensagem copiada."))
+              }
             >
               Copiar mensagem
             </Button>
             {student.phone.replace(/\D/g, "").length >= 10 ? (
               <Button variant="outline" size="sm" asChild>
-                <a href={whatsappLink(student.phone, sent.message)} target="_blank" rel="noreferrer">
+                <a
+                  href={whatsappLink(student.phone, sent.message)}
+                  target="_blank"
+                  rel="noreferrer"
+                >
                   <MessageCircle /> Enviar por WhatsApp
                 </a>
               </Button>
             ) : null}
-            <Button variant="ghost" size="sm" onClick={() => setSent(null)}>Fechar</Button>
+            <Button variant="ghost" size="sm" onClick={() => setSent(null)}>
+              Fechar
+            </Button>
           </div>
         </div>
       ) : null}
@@ -143,24 +177,58 @@ export function FamilyAccessSection({ student }: { student: Student }) {
         <div className="form-grid">
           <div className="form-field">
             <label htmlFor="fa-name">Nome do responsável</label>
-            <Input id="fa-name" required minLength={2} maxLength={120} value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
+            <Input
+              id="fa-name"
+              required
+              minLength={2}
+              maxLength={120}
+              value={form.fullName}
+              onChange={(e) => setForm({ ...form, fullName: e.target.value })}
+            />
           </div>
           <div className="form-field">
             <label htmlFor="fa-email">E-mail do responsável</label>
-            <Input id="fa-email" type="email" required maxLength={255} autoComplete="off" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+            <Input
+              id="fa-email"
+              type="email"
+              required
+              maxLength={255}
+              autoComplete="off"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
           </div>
           <div className="form-field">
             <label htmlFor="fa-pass">Senha de entrada</label>
             <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-              <Input id="fa-pass" minLength={8} maxLength={72} aria-describedby="fa-pass-help" autoComplete="off" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-              <Button type="button" variant="outline" onClick={() => setForm({ ...form, password: suggestPassword() })}>Gerar</Button>
+              <Input
+                id="fa-pass"
+                minLength={8}
+                maxLength={72}
+                aria-describedby="fa-pass-help"
+                autoComplete="off"
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setForm({ ...form, password: suggestPassword() })}
+              >
+                Gerar
+              </Button>
             </div>
             <p id="fa-pass-help" className="text-xs text-muted-foreground">
-              Se o responsável já usa o portal por outro filho, deixe em branco: ele continua com a própria senha.
+              Se o responsável já usa o portal por outro filho, deixe em branco: ele continua com a
+              própria senha.
             </p>
           </div>
         </div>
-        {error ? <p role="alert" className="ai-error">{error}</p> : null}
+        {error ? (
+          <p role="alert" className="ai-error">
+            {error}
+          </p>
+        ) : null}
         <div>
           <Button type="submit" disabled={add.isPending}>
             {add.isPending ? "Liberando..." : "Liberar acesso ao portal"}

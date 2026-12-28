@@ -120,7 +120,9 @@ export function WaitlistSection({ onSchedule }: { onSchedule: (entry: WaitlistEn
             />
           </div>
         </div>
-        <Button type="submit" disabled={busy || isLoading}>Adicionar à lista</Button>
+        <Button type="submit" disabled={busy || isLoading}>
+          Adicionar à lista
+        </Button>
       </form>
       {error || loadError ? (
         <p role="alert" className="text-sm text-destructive mb-3">
@@ -141,15 +143,15 @@ export function WaitlistSection({ onSchedule }: { onSchedule: (entry: WaitlistEn
                 {entry.notes ? ` · ${entry.notes}` : ""}
               </small>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy}
-              onClick={() => onSchedule(entry)}
-            >
+            <Button variant="outline" size="sm" disabled={busy} onClick={() => onSchedule(entry)}>
               Agendar
             </Button>
-            <Button variant="ghost" size="sm" disabled={busy} onClick={() => void run(() => remove(entry.id))}>
+            <Button
+              variant="ghost"
+              size="sm"
+              disabled={busy}
+              onClick={() => void run(() => remove(entry.id))}
+            >
               Remover
             </Button>
           </div>

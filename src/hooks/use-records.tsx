@@ -49,7 +49,8 @@ export function RecordsProvider({ children }: { children: ReactNode }) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: recordsKey }),
   });
   const share = useMutation({
-    mutationFn: (d: { id: string; approved: boolean }) => service.setFamilyObservations(d.id, d.approved),
+    mutationFn: (d: { id: string; approved: boolean }) =>
+      service.setFamilyObservations(d.id, d.approved),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: recordsKey }),
   });
   const attachments = useQuery({

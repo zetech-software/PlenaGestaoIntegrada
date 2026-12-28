@@ -115,7 +115,9 @@ function PlatformPage() {
   const plans = plansQuery.data ?? [];
   const activePlans = plans.filter((p) => p.active);
   const tiers = useTiers().data ?? [];
-  const [open, setOpen] = useState<{ id: string; view: "plano" | "financeiro" | "acesso" } | null>(null);
+  const [open, setOpen] = useState<{ id: string; view: "plano" | "financeiro" | "acesso" } | null>(
+    null,
+  );
   const formTier = tiers.find((t) => t.id === form.tierId);
   const qc = useQueryClient();
   const today = todayIso();
@@ -189,7 +191,9 @@ function PlatformPage() {
         Este painel não mostra dados de alunos nem de pacientes: o operador da plataforma só
         administra os clientes.
       </div>
-      {!isLoading && <PlatformDashboard tenants={tenants} today={today} tiers={tiers} plans={plans} />}
+      {!isLoading && (
+        <PlatformDashboard tenants={tenants} today={today} tiers={tiers} plans={plans} />
+      )}
       <div className="stats-grid" aria-busy={isLoading}>
         <article className="stat-card">
           <div className="stat-top">
@@ -490,7 +494,9 @@ function PlatformPage() {
                 size="sm"
                 onClick={() =>
                   setOpen(
-                    open?.id === t.id && open.view === "acesso" ? null : { id: t.id, view: "acesso" },
+                    open?.id === t.id && open.view === "acesso"
+                      ? null
+                      : { id: t.id, view: "acesso" },
                   )
                 }
               >

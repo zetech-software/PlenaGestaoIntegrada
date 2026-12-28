@@ -25,7 +25,9 @@ describe("CPF do responsável", () => {
     expect(formatCpf("52998224725")).toBe("529.982.247-25");
   });
   it("recibo mostra o CPF só quando informado", () => {
-    expect(receiptPayer({ name: "Lucas", guardian: "Ana Souza", guardianCpf: "52998224725" })).toEqual({
+    expect(
+      receiptPayer({ name: "Lucas", guardian: "Ana Souza", guardianCpf: "52998224725" }),
+    ).toEqual({
       name: "Ana Souza",
       cpf: "529.982.247-25",
     });

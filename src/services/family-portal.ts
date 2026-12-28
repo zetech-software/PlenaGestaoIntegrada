@@ -205,7 +205,8 @@ const PUBLISHED_URL = "https://plenagestaointegrada.lovable.app";
 export function portalLoginUrl(origin: string) {
   try {
     const { protocol, hostname } = new URL(origin);
-    const preview = /^(id-preview|preview)(-[a-z0-9]+)?--/.test(hostname) || hostname.includes("lovableproject");
+    const preview =
+      /^(id-preview|preview)(-[a-z0-9]+)?--/.test(hostname) || hostname.includes("lovableproject");
     return protocol === "https:" && !preview && hostname !== "localhost" ? origin : PUBLISHED_URL;
   } catch {
     return PUBLISHED_URL;
@@ -214,9 +215,14 @@ export function portalLoginUrl(origin: string) {
 
 export const MIN_PASSWORD = 8;
 /** Confere a troca de senha antes de enviar. Retorna a mensagem de erro ou null. */
-export function validatePasswordChange(current: string, next: string, confirm: string): string | null {
+export function validatePasswordChange(
+  current: string,
+  next: string,
+  confirm: string,
+): string | null {
   if (!current) return "Informe a senha atual.";
-  if (next.length < MIN_PASSWORD) return `A nova senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`;
+  if (next.length < MIN_PASSWORD)
+    return `A nova senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`;
   if (next.length > 72) return "A nova senha deve ter no máximo 72 caracteres.";
   if (next === current) return "A nova senha precisa ser diferente da atual.";
   if (next !== confirm) return "As senhas novas não são iguais.";

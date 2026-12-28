@@ -4,11 +4,23 @@ import type { BillingPlan, SubscriptionTier, TenantPayment } from "@/services/bi
 export async function listPlans(): Promise<BillingPlan[]> {
   const { data, error } = await supabase.from("billing_plans").select("*").order("duration_days");
   if (error) throw new Error("Não foi possível carregar os planos.");
-  return data.map((r) => ({ id: r.id, name: r.name, durationDays: r.duration_days, active: r.active }));
+  return data.map((r) => ({
+    id: r.id,
+    name: r.name,
+    durationDays: r.duration_days,
+    active: r.active,
+  }));
 }
 export async function createPlan(name: string, durationDays: number) {
-  const { error } = await supabase.from("billing_plans").insert({ name: name.trim(), duration_days: durationDays });
-  if (error) throw new Error(error.code === "23505" ? "Já existe um plano com este nome." : "Não foi possível cadastrar o plano.");
+  const { error } = await supabase
+    .from("billing_plans")
+    .insert({ name: name.trim(), duration_days: durationDays });
+  if (error)
+    throw new Error(
+      error.code === "23505"
+        ? "Já existe um plano com este nome."
+        : "Não foi possível cadastrar o plano.",
+    );
 }
 export async function setPlanActive(id: string, active: boolean) {
   const { error } = await supabase.from("billing_plans").update({ active }).eq("id", id);
@@ -46,7 +58,12 @@ export async function assignPlan(
       ...(tier ? { tier_id: tier.tierId, seats: tier.seats } : {}),
     })
     .eq("id", tenantId);
-  if (error) throw new Error(/aceita de|reduzir/.test(error.message) ? error.message : "Não foi possível registrar o plano do cliente.");
+  if (error)
+    throw new Error(
+      /aceita de|reduzir/.test(error.message)
+        ? error.message
+        : "Não foi possível registrar o plano do cliente.",
+    );
 }
 
 export async function updateTier(t: SubscriptionTier) {
@@ -68,13 +85,22 @@ export async function updateTier(t: SubscriptionTier) {
   if (error) throw new Error("Não foi possível salvar o plano.");
 }
 
-export async function updateTenantPlan(tenantId: string, tierId: string, planId: string, seats: number) {
+export async function updateTenantPlan(
+  tenantId: string,
+  tierId: string,
+  planId: string,
+  seats: number,
+) {
   const { error } = await supabase
     .from("tenants")
     .update({ tier_id: tierId, plan_id: planId, seats })
     .eq("id", tenantId);
   if (error)
-    throw new Error(/aceita de|reduzir/.test(error.message) ? error.message : "Não foi possível alterar o cliente.");
+    throw new Error(
+      /aceita de|reduzir/.test(error.message)
+        ? error.message
+        : "Não foi possível alterar o cliente.",
+    );
 }
 
 export async function listPayments(tenantId: string): Promise<TenantPayment[]> {
